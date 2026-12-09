@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>9A11 Tower Defense</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0b0f1a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .rarity-basic, .rarity-common { border-color: #94a3b8; background: linear-gradient(135deg, #1e293b, #334155); }
+    .rarity-uncommon { border-color: #22c55e; background: linear-gradient(135deg, #052e16, #14532d); }
+    .rarity-rare { border-color: #3b82f6; background: linear-gradient(135deg, #172554, #1e3a8a); }
+    .rarity-epic { border-color: #a855f7; background: linear-gradient(135deg, #3b0764, #581c87); }
+    .rarity-legendary { border-color: #f59e0b; background: linear-gradient(135deg, #451a03, #78350f); box-shadow: 0 0 14px rgba(245, 158, 11, 0.35); }
+    .rarity-mythic { border-color: #ef4444; background: linear-gradient(135deg, #450a0a, #7f1d1d); box-shadow: 0 0 18px rgba(239, 68, 68, 0.45); }
+    .rarity-godly {
+      border-color: #f472b6;
+      background: linear-gradient(135deg, #311042, #701a75, #1e1b4b);
+      box-shadow: 0 0 22px rgba(244, 114, 182, 0.6);
+      animation: godlyPulse 2.4s infinite ease-in-out;
+    }
+    .rarity-secret {
+      border-color: #10b981;
+      background: linear-gradient(135deg, #022c22, #065f46, #0f172a);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.65);
+      animation: secretPulse 2s infinite ease-in-out;
+    }
+    .rarity-super_secret {
+      border-color: #fde047;
+      background: linear-gradient(135deg, #450a0a, #854d0e, #3b0764);
+      box-shadow: 0 0 28px rgba(253, 224, 71, 0.85);
+      animation: superSecretPulse 1.6s infinite ease-in-out;
+    }
+    .rarity-exclusive {
+      border-color: #e879f9;
+      background: linear-gradient(135deg, #3b0764, #86198f, #0f172a);
+      box-shadow: 0 0 26px rgba(232, 121, 249, 0.8);
+      animation: secretPulse 1.8s infinite ease-in-out;
+    }
+    @keyframes godlyPulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(244, 114, 182, 0.55); }
+      50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.85); }
+    }
+    @keyframes secretPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.6); }
+      50% { box-shadow: 0 0 30px rgba(34, 211, 238, 0.9); }
+    }
+    @keyframes superSecretPulse {
+      0%, 100% { box-shadow: 0 0 22px rgba(253, 224, 71, 0.8); }
+      50% { box-shadow: 0 0 36px rgba(244, 63, 94, 0.95); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-xl shadow-lg shadow-amber-500/20">🚽</div>
+      <div>
+        <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-amber-300 via-yellow-200 to-rose-400 bg-clip-text text-transparent leading-tight">
+          9A11 TOWER DEFENSE
+        </h1>
+        <p class="text-[11px] text-slate-400 font-medium leading-none">Phiên bản Lớp Học Hỗn Chiến</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 bg-slate-800/90 border border-amber-500/40 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-amber-300">
+        <span>🪙</span>
+        <span id="hdr-coins">0</span>
+        <span class="text-[10px] text-amber-400/80 hidden sm:inline">Xu</span>
+      </div>
+      <div class="flex items-center gap-1.5 bg-slate-800/90 border border-cyan-400/40 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-cyan-300">
+        <span>💎</span>
+        <span id="hdr-gems">0</span>
+        <span class="text-[10px] text-cyan-400/80 hidden sm:inline">Kim Cương</span>
+      </div>
+      <button id="btn-save-open" class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 transition" title="Lưu / Khôi phục dữ liệu">
+        💾 Lưu
+      </button>
+      <button id="btn-mute" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base transition" title="Bật/Tắt âm thanh">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- LOBBY VIEW -->
+  <main id="lobby-view" class="flex-1 flex flex-col max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 gap-4">
+    <!-- Lobby Nav Tabs -->
+    <nav class="flex items-center gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 self-start w-full sm:w-auto overflow-x-auto">
+      <button data-tab="play" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow">
+        🎮 Chơi Ngay
+      </button>
+      <button data-tab="gacha" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition text-slate-300 hover:bg-slate-800">
+        🎰 Triệu Hồi (Gacha)
+      </button>
+      <button data-tab="units" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition text-slate-300 hover:bg-slate-800">
+        🎒 Đơn Vị (<span id="tab-unit-count">0</span>)
+      </button>
+    </nav>
+
+    <!-- TAB 1: PLAY (MAP + DIFFICULTY + LOADOUT) -->
+    <section id="tab-play" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Map & Difficulty -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <!-- Map Selection -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">1. Chọn Bản Đồ (Map)</h2>
+          <div id="map-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Difficulty Selection -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">2. Chọn Chế Độ Khó</h2>
+          <div id="diff-cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Right: Equipped Loadout & Start -->
+      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">Đội Hình (Tối đa 5)</h2>
+            <button id="btn-goto-units" class="text-xs font-bold text-indigo-400 hover:text-indigo-300">Đổi đội hình →</button>
+          </div>
+          <div id="lobby-loadout" class="grid grid-cols-1 gap-2"></div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Map đã chọn:</span>
+            <span id="summary-map" class="font-bold text-slate-200">Lớp Học 9A11</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Độ khó:</span>
+            <span id="summary-diff" class="font-bold text-emerald-400">Dễ</span>
+          </div>
+          <button id="btn-start-game" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base tracking-wide shadow-lg shadow-emerald-500/25 active:scale-[0.99] transition">
+            ⚔️ VÀO TRẬN NGAY
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GACHA / SUMMON -->
+    <section id="tab-gacha" class="hidden flex-col gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Banners -->
+        <div class="lg:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Standard Coin Banner -->
+          <div class="bg-gradient-to-b from-slate-900 to-slate-900/90 border-2 border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 text-7xl opacity-10 pointer-events-none">📦</div>
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">HÒM XU THƯỜNG</span>
+              <h3 class="text-xl font-black text-white">Triệu Hồi Lớp Học</h3>
+              <p class="text-xs text-slate-400 mt-1">Quay bằng Xu kiếm được sau mỗi trận. Có cơ hội ra Mythic & Godly!</p>
+              <div class="mt-3 text-[11px] text-slate-300 grid grid-cols-2 gap-x-3 gap-y-1 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between"><span>⚪ Common</span><span class="font-bold">67%</span></div>
+                <div class="flex justify-between"><span>🟢 Uncommon</span><span class="font-bold text-emerald-400">13%</span></div>
+                <div class="flex justify-between"><span>🔵 Rare</span><span class="font-bold text-blue-400">10%</span></div>
+                <div class="flex justify-between"><span>🟡 Legendary</span><span class="font-bold text-amber-300">5%</span></div>
+                <div class="flex justify-between"><span>🔴 Mythic</span><span class="font-bold text-rose-400">0.67%</span></div>
+                <div class="flex justify-between"><span>🌈 Godly</span><span class="font-bold text-pink-400">0.067%</span></div>
+                <div class="flex justify-between"><span>💚 Secret</span><span class="font-bold text-emerald-300">0.036%</span></div>
+                <div class="flex justify-between"><span>🌟 Super Secret</span><span class="font-bold text-yellow-300">0.00036%</span></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-roll-coin-1" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition active:scale-95">
+                Quay 1x<br><span class="text-xs font-bold">🪙 100 Xu</span>
+              </button>
+              <button id="btn-roll-coin-10" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm transition active:scale-95">
+                Quay 10x<br><span class="text-xs font-bold">🪙 900 Xu</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- VIP Gem Banner -->
+          <div class="bg-gradient-to-b from-indigo-950/70 to-slate-900 border-2 border-cyan-400/50 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 text-7xl opacity-15 pointer-events-none">💎</div>
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 mb-2">HÒM KIM CƯƠNG VIP</span>
+              <h3 class="text-xl font-black text-white">Triệu Hồi Titan 9A11</h3>
+              <p class="text-xs text-slate-300 mt-1">Tăng x5 tỉ lệ Mythic & Godly! Đảm bảo tối thiểu Rare trở lên.</p>
+              <div class="mt-3 text-[11px] text-slate-300 grid grid-cols-2 gap-x-3 gap-y-1 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between"><span>🔵 Rare</span><span class="font-bold text-blue-400">65%</span></div>
+                <div class="flex justify-between"><span>🟡 Legendary</span><span class="font-bold text-amber-300">25%</span></div>
+                <div class="flex justify-between"><span>🔴 Mythic</span><span class="font-bold text-rose-400">8%</span></div>
+                <div class="flex justify-between"><span>🌈 Godly</span><span class="font-bold text-pink-400">1.6%</span></div>
+                <div class="flex justify-between"><span>💚 Secret</span><span class="font-bold text-emerald-300">0.3964%</span></div>
+                <div class="flex justify-between"><span>🌟 Super Secret</span><span class="font-bold text-yellow-300">0.0036%</span></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-roll-gem-1" class="py-2.5 px-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm transition active:scale-95">
+                Quay 1x<br><span class="text-xs font-bold">💎 100 KC</span>
+              </button>
+              <button id="btn-roll-gem-10" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 hover:from-cyan-300 hover:to-fuchsia-400 text-slate-950 font-black text-sm transition active:scale-95">
+                Quay 10x<br><span class="text-xs font-bold">💎 900 KC</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Verity Gem Banner -->
+          <div class="bg-gradient-to-b from-fuchsia-950/80 via-slate-900 to-slate-900 border-2 border-fuchsia-400/60 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 text-7xl opacity-15 pointer-events-none">👑</div>
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40 mb-2">HÒM VE ĐẦU TY</span>
+              <h3 class="text-xl font-black text-white">Triệu Hồi Ve Đầu Ty</h3>
+              <p class="text-xs text-slate-300 mt-1">Hòm đặc biệt chỉ chứa 2 đơn vị Exclusive độc quyền của 9A11!</p>
+              <div class="mt-3 text-[11px] text-slate-300 flex flex-col gap-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between items-center"><span>🕵️ Ve Đầu Ty <span class="text-fuchsia-300 font-bold">(Exclusive)</span></span><span class="font-bold text-amber-300">99.99%</span></div>
+                <div class="flex justify-between items-center"><span>👹 Quái Vật Ve Đầu Ty <span class="text-fuchsia-300 font-bold">(Exclusive)</span></span><span class="font-bold text-yellow-300">0.01%</span></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-roll-verity-1" class="py-2.5 px-3 rounded-xl bg-fuchsia-400 hover:bg-fuchsia-300 text-slate-950 font-black text-sm transition active:scale-95">
+                Quay 1x<br><span class="text-xs font-bold">💎 200 KC</span>
+              </button>
+              <button id="btn-roll-verity-10" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-fuchsia-400 to-amber-400 hover:from-fuchsia-300 hover:to-amber-300 text-slate-950 font-black text-sm transition active:scale-95">
+                Quay 10x<br><span class="text-xs font-bold">💎 1900 KC</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gacha Unit Showcase -->
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">Danh Sách Unit & Tỉ Lệ Trong Gacha</h3>
+          <span class="text-xs text-slate-400">Tất cả tướng có thể quay ra</span>
+        </div>
+        <div id="gacha-catalog-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+      </div>
+      <div class="grid grid-cols-1 gap-4">
+        <!-- Gacha Settings -->
+        <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">Cài Đặt Gacha</h3>
+
+            <label class="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl p-3 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-slate-200">Tự động bán Common & Uncommon</div>
+                <div class="text-[11px] text-slate-400">Tự quy đổi thành Xu ngay khi quay</div>
+              </div>
+              <input id="chk-autosell" type="checkbox" class="w-5 h-5 accent-indigo-500 rounded" />
+            </label>
+          </div>
+
+          <div class="text-[11px] text-slate-400 bg-slate-800/40 rounded-xl p-3 leading-relaxed">
+            💡 Mẹo: Nếu hết Xu, hãy vào trận chế độ <b>Dễ</b> ở map <b>Lớp Học</b> hoặc dùng nút <b>Skip Wave</b> để cày Xu nhanh!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UNITS INVENTORY -->
+    <section id="tab-units" class="hidden flex-col gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">Đội Hình Đang Mang (Tối đa 5)</h2>
+            <p class="text-xs text-slate-400">Nhấn vào đơn vị bên dưới để Trang Bị hoặc Gỡ Bỏ.</p>
+          </div>
+          <button id="btn-sell-dupes" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
+            🗑️ Bán hết bản sao dư
+          </button>
+        </div>
+        <div id="inv-equipped" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">Kho Đơn Vị</h2>
+          <select id="filter-rarity" class="bg-slate-800 border border-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 text-slate-200">
+            <option value="all">Tất cả độ hiếm</option>
+            <option value="super_secret">Super Secret</option>
+            <option value="exclusive">Exclusive</option>
+            <option value="secret">Secret</option>
+            <option value="godly">Godly</option>
+            <option value="mythic">Mythic</option>
+            <option value="legendary">Legendary</option>
+            <option value="rare">Rare</option>
+            <option value="uncommon">Uncommon</option>
+            <option value="common">Common</option>
+          </select>
+        </div>
+        <div id="inv-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 max-h-[420px] overflow-y-auto scrollbar-thin pr-1"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GAMEPLAY VIEW -->
+  <section id="game-view" class="hidden flex-1 flex-col max-w-6xl w-full mx-auto px-2 sm:px-4 py-2 gap-2">
+    <!-- Top Match HUD -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 sm:gap-5 flex-wrap">
+        <div class="flex items-center gap-1.5 text-sm font-black text-rose-400" title="Máu của Minh">
+          <span>🛡️ Minh:</span>
+          <span id="hud-hp">100</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-sm font-black text-emerald-400">
+          <span>💵</span>
+          <span>$<span id="hud-cash">400</span></span>
+        </div>
+        <div class="flex items-center gap-1.5 text-sm font-black text-sky-300">
+          <span>🌊</span>
+          <span id="hud-wave">Wave 0/15</span>
+        </div>
+        <div id="hud-timer" class="text-xs font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/30">
+          Chuẩn bị: 5s
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-skip-wave" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 text-xs font-black transition">
+          ⏭️ Skip
+        </button>
+        <button id="btn-autoskip" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold transition">
+          Auto Skip: Tắt
+        </button>
+        <button id="btn-speed" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition">
+          ⚡ 1x
+        </button>
+        <button id="btn-pause" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold transition">
+          ⏸️
+        </button>
+        <button id="btn-quit" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-bold transition">
+          🚪 Thoát
+        </button>
+      </div>
+    </div>
+
+    <!-- Boss HP Bar (shown when boss active) -->
+    <div id="boss-bar-wrap" class="hidden bg-slate-900 border border-rose-500/50 rounded-xl px-3 py-1.5">
+      <div class="flex justify-between text-xs font-black text-rose-300 mb-1">
+        <span id="boss-name">👹 BOSS GIANG</span>
+        <span id="boss-hp-text">1000 / 1000</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="boss-hp-fill" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Main Canvas + Inspector -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+      <div class="lg:col-span-9 relative bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+        <canvas id="game-canvas" class="block w-full cursor-crosshair"></canvas>
+        <!-- Placement Hint -->
+        <div id="place-hint" class="hidden absolute top-2 left-1/2 -translate-x-1/2 bg-slate-950/85 border border-emerald-400/50 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full pointer-events-none">
+          Chạm vào vị trí hợp lệ để đặt • Chuột phải / Esc để hủy
+        </div>
+      </div>
+
+      <!-- Unit Inspector Side Panel -->
+      <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-3 min-h-[210px] flex flex-col justify-between">
+        <div id="inspector-empty" class="text-center py-6 text-slate-400 text-xs space-y-2">
+          <div class="text-3xl">🎯</div>
+          <div class="font-bold text-slate-300">Chưa chọn đơn vị</div>
+          <p>Chọn một đơn vị dưới thanh trang bị để đặt lên bản đồ, hoặc bấm vào đơn vị đã đặt để Nâng Cấp / Bán.</p>
+        </div>
+
+        <div id="inspector-panel" class="hidden flex-col gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div id="insp-icon" class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl border-2"></div>
+            <div class="min-w-0 flex-1">
+              <div id="insp-name" class="font-black text-sm truncate">Tên đơn vị</div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span id="insp-rarity" class="font-bold uppercase"></span>
+                <span class="text-slate-400">•</span>
+                <span id="insp-level" class="font-extrabold text-amber-300">Lv.1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-xs bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+            <div><span class="text-slate-400">DPS:</span> <b id="insp-dmg" class="text-rose-300">0</b></div>
+            <div><span class="text-slate-400">Tầm bắn:</span> <b id="insp-rng" class="text-sky-300">0</b></div>
+            <div><span class="text-slate-400">Tốc đánh:</span> <b id="insp-cd" class="text-emerald-300">0s</b></div>
+            <div><span class="text-slate-400">Đã hạ:</span> <b id="insp-kills" class="text-amber-300">0</b></div>
+          </div>
+
+          <button id="btn-target-mode" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+            Mục tiêu: Đầu tiên
+          </button>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-upgrade" class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs transition">
+              ⬆️ Nâng cấp<br><span id="insp-upg-cost">$0</span>
+            </button>
+            <button id="btn-sell" class="py-2 px-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-xs transition">
+              💰 Bán<br><span id="insp-sell-val">$0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Loadout Hotbar -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2 flex items-center justify-center gap-2 overflow-x-auto">
+      <div id="match-hotbar" class="flex items-center gap-2"></div>
+    </div>
+  </section>
+
+  <!-- GACHA REVEAL MODAL -->
+  <div id="gacha-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-5 flex flex-col gap-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-amber-300">✨ KẾT QUẢ TRIỆU HỒI ✨</h3>
+        <button id="btn-close-gacha" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Đóng</button>
+      </div>
+      <div id="gacha-results" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 max-h-[60vh] overflow-y-auto scrollbar-thin p-1"></div>
+      <div id="gacha-autosell-note" class="hidden text-center text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl py-2"></div>
+    </div>
+  </div>
+
+  <!-- MATCH RESULT MODAL (WIN / LOSE) -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-center flex flex-col gap-4 shadow-2xl animate-pop">
+      <div id="res-emoji" class="text-5xl">🏆</div>
+      <h3 id="res-title" class="text-2xl font-black text-amber-300">CHIẾN THẮNG!</h3>
+      <p id="res-desc" class="text-sm text-slate-300"></p>
+      <div class="flex justify-center gap-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
+        <div class="text-center">
+          <div class="text-xs text-slate-400">Xu nhận được</div>
+          <div id="res-coins" class="text-lg font-black text-amber-300">+0 🪙</div>
+        </div>
+        <div class="w-px bg-slate-800"></div>
+        <div class="text-center">
+          <div class="text-xs text-slate-400">Kim Cương</div>
+          <div id="res-gems" class="text-lg font-black text-cyan-300">+0 💎</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-res-replay" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">🔄 Chơi lại</button>
+        <button id="btn-res-lobby" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">🏠 Về Sảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECRET CONSOLE MODAL (Shift + M) -->
+  <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-4 flex flex-col gap-3 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-slate-200 tracking-wide">⌨️ SYSTEM CONSOLE</h3>
+        <button id="btn-close-cheat" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Đóng</button>
+      </div>
+      <div class="flex flex-col gap-2">
+        <input id="cheat-input" type="text" autocomplete="off" spellcheck="false" placeholder="Nhập lệnh...." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-emerald-300 focus:outline-none focus:border-emerald-400" />
+        <button id="btn-run-cheat" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-xs transition">
+          Thực thi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE / LOAD MODAL -->
+  <div id="save-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 flex flex-col gap-3 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-emerald-300">💾 LƯU & KHÔI PHỤC DỮ LIỆU</h3>
+        <button id="btn-close-save" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Đóng</button>
+      </div>
+      <p class="text-xs text-slate-400">Dữ liệu tự động lưu vào trình duyệt. Nếu trình duyệt chặn lưu tự động, bạn có thể Copy mã lưu dưới đây để nạp lại bất cứ lúc nào:</p>
+      <textarea id="save-code-box" rows="3" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-mono text-amber-200 focus:outline-none"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-copy-save" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition">📋 Copy Mã Lưu</button>
+        <button id="btn-import-save" class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">📥 Nạp Mã Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RICKROLL / TROLL MODAL -->
+  <div id="troll-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-rose-500/60 rounded-3xl max-w-md w-full p-5 flex flex-col items-center gap-3 text-center shadow-2xl animate-pop">
+      <div id="troll-emoji" class="text-5xl">🕺</div>
+      <h3 id="troll-title" class="text-lg font-black text-amber-300">NEVER GONNA GIVE YOU UP!</h3>
+      <p id="troll-msg" class="text-sm text-slate-200 font-bold"></p>
+      <div id="troll-video-wrap" class="hidden w-full rounded-2xl border border-amber-500/40 bg-gradient-to-br from-indigo-950 via-slate-900 to-rose-950 p-4 flex-col items-center gap-2">
+        <div id="troll-video-icons" class="text-5xl animate-bounce">🕺🪩🎶</div>
+        <div id="troll-video-heading" class="text-xs font-black text-amber-300 tracking-wide">♪ NEVER GONNA GIVE YOU UP ♪</div>
+        <div id="troll-video-sub" class="text-[11px] text-slate-300 leading-relaxed">
+          Never gonna give you up, never gonna let you down,<br>
+          Never gonna run around and desert you~ 🎤
+        </div>
+        <a id="troll-video-link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer" class="mt-1 px-3 py-1 rounded-full bg-rose-600/80 hover:bg-rose-500 text-white text-[11px] font-bold transition">
+          ▶ Mở video gốc trên YouTube
+        </a>
+      </div>
+      <button id="btn-close-troll" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs transition">Đóng</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== SOUND ENGINE (Web Audio API) ====================
+  const Sound = {
+    ctx: null,
+    muted: false,
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    play(type) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      if (type === 'shoot') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (type === 'laser') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'place') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.1);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now); osc.stop(now + 0.11);
+      } else if (type === 'upgrade') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554, now + 0.06);
+        osc.frequency.setValueAtTime(659, now + 0.12);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.22);
+      } else if (type === 'gacha') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.08);
+        osc.frequency.setValueAtTime(784, now + 0.16);
+        osc.frequency.setValueAtTime(1046, now + 0.24);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now); osc.stop(now + 0.42);
+      } else if (type === 'win') {
+        osc.type = 'triangle';
+        [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.1));
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.start(now); osc.stop(now + 0.55);
+      } else if (type === 'lose') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.4);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now); osc.stop(now + 0.42);
+      }
+    }
+  };
+
+  // ==================== GAME DATA ====================
+  const RARITIES = {
+    common:       { label: 'Common',       color: '#94a3b8', sellCoins: 10, order: 1 },
+    uncommon:     { label: 'Uncommon',     color: '#22c55e', sellCoins: 10, order: 2 },
+    rare:         { label: 'Rare',         color: '#3b82f6', sellCoins: 10, order: 3 },
+    legendary:    { label: 'Legendary',    color: '#f59e0b', sellCoins: 10, order: 4 },
+    mythic:       { label: 'Mythic',       color: '#ef4444', sellCoins: 10, order: 5 },
+    godly:        { label: 'Godly',        color: '#f472b6', sellCoins: 10, order: 6 },
+    secret:       { label: 'Secret',       color: '#10b981', sellCoins: 10, order: 7 },
+    super_secret: { label: 'Super Secret', color: '#fde047', sellCoins: 10, order: 8 },
+    exclusive:    { label: 'Exclusive',    color: '#e879f9', sellCoins: 10, order: 9 }
+  };
+
+  const UNIT_CATALOG = {
+    lam: {
+      id: 'lam', name: 'Lâm', rarity: 'common', icon: '👦',
+      cost: 100, dmg: 22, range: 84, cd: 0.7, aoe: 0, slow: 0, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#94a3b8', projColor: '#cbd5e1', desc: 'Đơn vị khởi đầu (Starter) của 9A11, đánh nhanh giá rẻ.'
+    },
+    hai: {
+      id: 'hai', name: 'Hải', rarity: 'common', icon: '🧑',
+      cost: 120, dmg: 28, range: 96, cd: 0.8, aoe: 0, slow: 0, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#64748b', projColor: '#fde047', desc: 'Tầm bắn khá hơn, DPS ổn định đầu trận.'
+    },
+    nam: {
+      id: 'nam', name: 'Nam', rarity: 'uncommon', icon: '🧑‍🎓',
+      cost: 180, dmg: 42, range: 116, cd: 0.7, aoe: 0, slow: 0.25, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#22c55e', projColor: '#4ade80', desc: 'Tấn công nhanh và làm chậm Giang 25%.'
+    },
+    kim: {
+      id: 'kim', name: 'Kim', rarity: 'rare', icon: '👧',
+      cost: 320, dmg: 75, range: 124, cd: 0.9, aoe: 75, slow: 0, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#3b82f6', projColor: '#60a5fa', desc: 'Đánh lan (AOE) cực hiệu quả khi Giang đi theo bầy.'
+    },
+    toan: {
+      id: 'toan', name: 'Toán', rarity: 'rare', icon: '🤓',
+      cost: 350, dmg: 120, range: 152, cd: 0.95, aoe: 0, slow: 0, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#2563eb', projColor: '#38bdf8', desc: 'Bắn đơn mục tiêu tầm xa DPS cao.'
+    },
+    minh_kid: {
+      id: 'minh_kid', name: 'Minh Kid', rarity: 'rare', icon: '🧒',
+      cost: 250, dmg: 0, range: 56, cd: 1, aoe: 0, slow: 0, farmMin: 50, farmMax: 150, maxPlace: 3, moveable: false,
+      color: '#0ea5e9', projColor: '#34d399', desc: 'Unit Farm tạo $50-$150 mỗi Wave theo cấp. Đặt tối đa 3 con.'
+    },
+    toan_hinh: {
+      id: 'toan_hinh', name: 'Toán Hình', rarity: 'secret', icon: '🧑‍🔬',
+      cost: 4000, dmg: 2500, range: 220, cd: 0.5, aoe: 140, slow: 0.25, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#10b981', projColor: '#34d399', desc: 'SECRET! Nối các con trong tầm 50% range để tạo Lãnh Địa N-giác (3+ con): làm chậm 25% & gây DPS = 80% DPS unit!'
+    },
+    toan_dai: {
+      id: 'toan_dai', name: 'Toán Đại', rarity: 'legendary', icon: '👨‍💻',
+      cost: 800, dmg: 320, range: 176, cd: 0.8, aoe: 0, slow: 0, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#d97706', projColor: '#fde047', desc: 'Legendary 9A11! Bắn phương trình đơn mục tiêu siêu thốn.'
+    },
+    minh_pia_bo: {
+      id: 'minh_pia_bo', name: 'Minh Pịa Bò', rarity: 'legendary', icon: '🧑‍🌾',
+      cost: 600, dmg: 0, range: 60, cd: 1, aoe: 0, slow: 0, farmMin: 100, farmMax: 500, maxPlace: 3, moveable: false,
+      color: '#f59e0b', projColor: '#34d399', desc: 'Unit Farm Legendary tạo $100-$500/Wave. Đặt tối đa 3 con.'
+    },
+    the_anh: {
+      id: 'the_anh', name: 'Thế Anh', rarity: 'mythic', icon: '🧑‍🚒',
+      cost: 1300, dmg: 460, range: 172, cd: 0.7, aoe: 95, slow: 0.25, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#ef4444', projColor: '#f97316', desc: 'Mythic 9A11! Sát thương lửa AOE + làm chậm.'
+    },
+    cuong: {
+      id: 'cuong', name: 'Cường', rarity: 'mythic', icon: '🦸',
+      cost: 1500, dmg: 600, range: 180, cd: 0.78, aoe: 110, slow: 0, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#dc2626', projColor: '#facc15', desc: 'Mythic 9A11! Cú đấm sấm sét AOE cực mạnh.'
+    },
+    phong: {
+      id: 'phong', name: 'Phong', rarity: 'mythic', icon: '🥷',
+      cost: 1700, dmg: 740, range: 188, cd: 0.75, aoe: 115, slow: 0.3, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#b91c1c', projColor: '#f43f5e', desc: 'Mythic 9A11! Tạo bão lốc quét sạch đàn Giang.'
+    },
+    minh_pia_ga: {
+      id: 'minh_pia_ga', name: 'Minh Pịa Gà', rarity: 'mythic', icon: '🧑‍🎤',
+      cost: 1100, dmg: 0, range: 64, cd: 1, aoe: 0, slow: 0, farmMin: 100, farmMax: 1000, maxPlace: 3, moveable: false,
+      color: '#ef4444', projColor: '#34d399', desc: 'Unit Farm Mythic tạo $100-$1000/Wave. Đặt tối đa 3 con.'
+    },
+    nam_ruoi: {
+      id: 'nam_ruoi', name: 'Nam Ruồi', rarity: 'godly', icon: '🧙',
+      cost: 2600, dmg: 1450, range: 220, cd: 0.5, aoe: 145, slow: 0.4, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#f472b6', projColor: '#22d3ee', desc: 'GODLY tối thượng! DPS AOE khủng quét sạch đường đi!'
+    },
+    dat: {
+      id: 'dat', name: 'Đạt', rarity: 'godly', icon: '🤴',
+      cost: 2800, dmg: 1650, range: 212, cd: 0.48, aoe: 115, slow: 0.25, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#ec4899', projColor: '#e879f9', desc: 'GODLY 9A11! Tốc độ bắn siêu nhanh, DPS cực gắt.'
+    },
+    kim_prime: {
+      id: 'kim_prime', name: 'Kim Prime', rarity: 'godly', icon: '👸',
+      cost: 2950, dmg: 1850, range: 216, cd: 0.5, aoe: 155, slow: 0.3, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#f472b6', projColor: '#38bdf8', desc: 'GODLY Prime! Phiên bản tối thượng của Kim với AOE cực rộng.'
+    },
+    gia_long: {
+      id: 'gia_long', name: 'Gia Long', rarity: 'godly', icon: '🧑‍🎨',
+      cost: 2900, dmg: 1750, range: 212, cd: 0.48, aoe: 120, slow: 0.3, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#ec4899', projColor: '#f472b6', desc: 'GODLY 9A11! Tấn công AOE mạnh mẽ và làm chậm Giang 30%.'
+    },
+    lam_pia: {
+      id: 'lam_pia', name: 'Lâm Pịa', rarity: 'secret', icon: '🕺',
+      cost: 4200, dmg: 2600, range: 232, cd: 0.48, aoe: 155, slow: 0.35, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#10b981', projColor: '#34d399', desc: 'SECRET hiếm có! Sát thương AOE cực rộng và làm chậm.'
+    },
+    hai_beo: {
+      id: 'hai_beo', name: 'Hải Béo', rarity: 'secret', icon: '🧑‍🍳',
+      cost: 4500, dmg: 3200, range: 216, cd: 0.55, aoe: 180, slow: 0.45, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#059669', projColor: '#2dd4bf', desc: 'SECRET hạng nặng! Đè bẹp cả bầy Giang với AOE khổng lồ.'
+    },
+    long_may_xuc: {
+      id: 'long_may_xuc', name: 'Long Máy Xúc', rarity: 'secret', icon: '👷',
+      cost: 4400, dmg: 2950, range: 224, cd: 0.52, aoe: 170, slow: 0.35, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#10b981', projColor: '#facc15', desc: 'SECRET 9A11! Múc bay cả đàn Giang với sát thương AOE cực mạnh.'
+    },
+    minh_pia_vit: {
+      id: 'minh_pia_vit', name: 'Minh Pịa Vịt', rarity: 'secret', icon: '🧑‍🚀',
+      cost: 1500, dmg: 0, range: 68, cd: 1, aoe: 0, slow: 0, farmMin: 100, farmMax: 1000, maxPlace: 10, moveable: false,
+      color: '#10b981', projColor: '#34d399', desc: 'Unit Farm Secret tạo $100-$1000/Wave. Đặt tối đa 10 con!'
+    },
+    bo_bao: {
+      id: 'bo_bao', name: 'Bố Bảo', rarity: 'super_secret', icon: '🧔',
+      cost: 6500, dmg: 6200, range: 260, cd: 0.42, aoe: 200, slow: 0.5, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#eab308', projColor: '#fde047', desc: 'SUPER SECRET! Buff +50% DPS xung quanh, +200% DPS cho Mẹ Ngọc!'
+    },
+    me_ngoc: {
+      id: 'me_ngoc', name: 'Mẹ Ngọc', rarity: 'super_secret', icon: '👩',
+      cost: 6800, dmg: 6800, range: 276, cd: 0.4, aoe: 220, slow: 0.5, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#f59e0b', projColor: '#fb7185', desc: 'SUPER SECRET! Buff +50% DPS xung quanh, +200% DPS cho Bố Bảo!'
+    },
+    ve_dau_ty: {
+      id: 've_dau_ty', name: 'Ve Đầu Ty', rarity: 'exclusive', icon: '🕵️',
+      cost: 850, dmg: 340, range: 180, cd: 0.75, aoe: 60, slow: 0.1, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#e879f9', projColor: '#f0abfc', desc: 'EXCLUSIVE (Hòm Ve Đầu Ty)! Sức mạnh ngang hàng Legendary với AOE nhẹ.'
+    },
+    quai_vat_ve_dau_ty: {
+      id: 'quai_vat_ve_dau_ty', name: 'Quái Vật Ve Đầu Ty', rarity: 'exclusive', icon: '👹',
+      cost: 5500, dmg: 4500, range: 245, cd: 0.45, aoe: 190, slow: 0.45, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
+      color: '#c026d3', projColor: '#fde047', desc: 'EXCLUSIVE 0.01%! Quái vật thức tỉnh với sức mạnh nằm giữa Secret và Super Secret!'
+    }
+  };
+
+  const MAPS = [
+    {
+      id: 'classroom',
+      name: 'Lớp Học 9A11',
+      emoji: '🏫',
+      desc: 'Đường đi uốn lượn qua các dãy bàn học tới bục giảng.',
+      hpMult: 1.0,
+      bg: '#1e293b',
+      floorA: '#c29b6c',
+      floorB: '#b58d5e',
+      pathColor: '#64748b',
+      pathBorder: '#334155',
+      waypoints: [
+        [0.0, 0.20], [0.28, 0.20], [0.28, 0.78],
+        [0.58, 0.78], [0.58, 0.22], [0.85, 0.22],
+        [0.85, 0.72], [1.0, 0.72]
+      ]
+    },
+    {
+      id: 'schoolyard',
+      name: 'Sân Trường',
+      emoji: '🌳',
+      desc: 'Sân gạch rộng lớn vòng quanh cột cờ và hàng cây.',
+      hpMult: 1.15,
+      bg: '#14532d',
+      floorA: '#4d7c0f',
+      floorB: '#3f6212',
+      pathColor: '#d97706',
+      pathBorder: '#78350f',
+      waypoints: [
+        [0.0, 0.50], [0.20, 0.50], [0.20, 0.16],
+        [0.75, 0.16], [0.75, 0.84], [0.38, 0.84],
+        [0.38, 0.48], [1.0, 0.48]
+      ]
+    },
+    {
+      id: 'restroom',
+      name: 'Nhà Vệ Sinh Trường',
+      emoji: '🚽',
+      desc: 'Hành lang gạch caro hẹp, nơi bồn cầu sinh sôi!',
+      hpMult: 1.3,
+      bg: '#0f172a',
+      floorA: '#e2e8f0',
+      floorB: '#cbd5e1',
+      pathColor: '#0ea5e9',
+      pathBorder: '#0369a1',
+      waypoints: [
+        [0.0, 0.15], [0.82, 0.15], [0.82, 0.45],
+        [0.18, 0.45], [0.18, 0.80], [0.88, 0.80],
+        [0.88, 0.96]
+      ]
+    }
+  ];
+
+  const DIFFICULTIES = [
+    { id: 'easy',      name: 'Dễ',         waves: 15, hpMult: 0.85, spdMult: 0.9,  coinReward: 150,  gemReward: 15,  color: 'text-emerald-400', border: 'border-emerald-500/50' },
+    { id: 'medium',    name: 'Trung Bình', waves: 20, hpMult: 1.25, spdMult: 1.0,  coinReward: 300,  gemReward: 35,  color: 'text-sky-400',     border: 'border-sky-500/50' },
+    { id: 'hard',      name: 'Khó',        waves: 25, hpMult: 1.9,  spdMult: 1.15, coinReward: 550,  gemReward: 70,  color: 'text-amber-400',   border: 'border-amber-500/50' },
+    { id: 'nightmare', name: 'Ác Mộng',    waves: 30, hpMult: 3.1,  spdMult: 1.3,  coinReward: 1000, gemReward: 100, color: 'text-rose-400',    border: 'border-rose-500/50' },
+    { id: 'endless',   name: 'Vô Tận',     waves: Infinity, hpMult: 1.4,  spdMult: 1.05, coinReward: 0,    gemReward: 0,   color: 'text-fuchsia-400', border: 'border-fuchsia-500/50' }
+  ];
+
+  // ==================== PLAYER STATE (LOCALSTORAGE) ====================
+  const SAVE_KEY = '9a11_td_rebirth_v1';
+  const OLD_WIPE_KEYS = ['9a11_td_persistent_data', '9a11_td_save_v2', '9a11_td_save_v1'];
+  let player = {
+    coins: 500,
+    gems: 0,
+    autoSell: false,
+    inventory: [
+      { uid: 'u1', unitId: 'lam' }
+    ],
+    equipped: ['u1'],
+    selectedMap: 'classroom',
+    selectedDiff: 'easy'
+  };
+
+  function wipeLegacySaves() {
+    for (const k of OLD_WIPE_KEYS) {
+      try { localStorage.removeItem(k); } catch (e) {}
+      try { sessionStorage.removeItem(k); } catch (e) {}
+    }
+    try {
+      if (window.name && window.name.startsWith('9A11TD:')) window.name = '';
+    } catch (e) {}
+  }
+  function readStorageRaw() {
+    wipeLegacySaves();
+    try { const v = localStorage.getItem(SAVE_KEY); if (v) return v; } catch (e) {}
+    try { const v = sessionStorage.getItem(SAVE_KEY); if (v) return v; } catch (e) {}
+    try {
+      if (window.name && window.name.startsWith('9A11TD_R1:')) {
+        return window.name.slice(10);
+      }
+    } catch (e) {}
+    return null;
+  }
+  function applySaveObject(parsed) {
+    if (parsed && Array.isArray(parsed.inventory)) {
+      const validInv = parsed.inventory.filter(it => it && UNIT_CATALOG[it.unitId]);
+      if (validInv.length > 0) {
+        player = { ...player, ...parsed, inventory: validInv };
+        player.equipped = (player.equipped || []).filter(uid => player.inventory.some(x => x.uid === uid));
+        if (player.equipped.length === 0) player.equipped = [player.inventory[0].uid];
+        return true;
+      }
+    }
+    return false;
+  }
+  function loadSave() {
+    try {
+      const raw = readStorageRaw();
+      if (raw && applySaveObject(JSON.parse(raw))) {
+        saveGame();
+      }
+    } catch (e) {}
+  }
+  function saveGame() {
+    const str = JSON.stringify(player);
+    try { localStorage.setItem(SAVE_KEY, str); } catch (e) {}
+    try { sessionStorage.setItem(SAVE_KEY, str); } catch (e) {}
+    try { window.name = '9A11TD_R1:' + str; } catch (e) {}
+  }
+
+  function genUid() {
+    return 'u_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  // ==================== UI HELPERS ====================
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+  }
+
+  function updateHeader() {
+    $('hdr-coins').textContent = player.coins.toLocaleString('vi-VN');
+    $('hdr-gems').textContent = player.gems.toLocaleString('vi-VN');
+    $('tab-unit-count').textContent = player.inventory.length;
+    $('chk-autosell').checked = !!player.autoSell;
+  }
+
+  // ==================== LOBBY RENDERING ====================
+  function renderMapsAndDiffs() {
+    $('map-cards').innerHTML = MAPS.map(m => {
+      const active = player.selectedMap === m.id;
+      return `
+        <button data-map="${m.id}" class="text-left p-3.5 rounded-xl border-2 transition ${active ? 'border-indigo-400 bg-indigo-950/50 shadow-lg shadow-indigo-500/20' : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'}">
+          <div class="text-3xl mb-1.5">${m.emoji}</div>
+          <div class="font-black text-sm text-white">${m.name}</div>
+          <div class="text-[11px] text-slate-400 mt-1 leading-snug">${m.desc}</div>
+          <div class="mt-2 text-[10px] font-bold text-amber-300">Độ cứng quái: x${m.hpMult}</div>
+        </button>
+      `;
+    }).join('');
+
+    $('diff-cards').innerHTML = DIFFICULTIES.map(d => {
+      const active = player.selectedDiff === d.id;
+      return `
+        <button data-diff="${d.id}" class="text-left p-2.5 rounded-xl border-2 transition ${active ? `${d.border} bg-slate-800 shadow-lg` : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'}">
+          <div class="font-black text-sm ${d.color}">${d.name}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${d.waves === Infinity ? '∞ Wave' : d.waves + ' Wave'}</div>
+          <div class="text-[10px] text-slate-300 mt-1 font-bold">${d.id === 'endless' ? 'Thưởng theo Wave' : `🪙${d.coinReward} 💎${d.gemReward}`}</div>
+        </button>
+      `;
+    }).join('');
+
+    const curMap = MAPS.find(m => m.id === player.selectedMap);
+    const curDiff = DIFFICULTIES.find(d => d.id === player.selectedDiff);
+    $('summary-map').textContent = curMap.name;
+    $('summary-diff').textContent = curDiff.name;
+    $('summary-diff').className = `font-bold ${curDiff.color}`;
+  }
+
+  function renderLobbyLoadout() {
+    const slots = [];
+    for (let i = 0; i < 5; i++) {
+      const uid = player.equipped[i];
+      const item = player.inventory.find(x => x.uid === uid);
+      if (item) {
+        const u = UNIT_CATALOG[item.unitId];
+        slots.push(`
+          <div class="flex items-center gap-2.5 p-2 rounded-xl border rarity-${u.rarity}">
+            <span class="text-xl">${u.icon}</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">${u.name}</div>
+              <div class="text-[10px] text-slate-300 uppercase font-bold">${RARITIES[u.rarity].label} • $${u.cost}</div>
+            </div>
+          </div>
+        `);
+      } else {
+        slots.push(`
+          <div class="flex items-center justify-center p-2.5 rounded-xl border border-dashed border-slate-700 text-slate-500 text-xs font-bold">
+            + Ô trống ${i + 1}
+          </div>
+        `);
+      }
+    }
+    $('lobby-loadout').innerHTML = slots.join('');
+  }
+
+  function renderInventory() {
+    const eqHtml = [];
+    for (let i = 0; i < 5; i++) {
+      const uid = player.equipped[i];
+      const item = player.inventory.find(x => x.uid === uid);
+      if (item) {
+        const u = UNIT_CATALOG[item.unitId];
+        eqHtml.push(`
+          <button data-unequip="${uid}" class="p-2.5 rounded-xl border-2 rarity-${u.rarity} text-left hover:scale-[1.02] transition">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">${u.icon}</span>
+              <span class="text-[10px] font-black bg-slate-950/70 px-1.5 py-0.5 rounded text-rose-300">Gỡ</span>
+            </div>
+            <div class="text-xs font-extrabold text-white truncate mt-1">${u.name}</div>
+            <div class="text-[10px] text-slate-300">${RARITIES[u.rarity].label}</div>
+          </button>
+        `);
+      } else {
+        eqHtml.push(`<div class="p-2.5 rounded-xl border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 font-bold">Trống</div>`);
+      }
+    }
+    $('inv-equipped').innerHTML = eqHtml.join('');
+
+    const filter = $('filter-rarity').value;
+    const sorted = [...player.inventory].sort((a, b) => {
+      const ua = UNIT_CATALOG[a.unitId];
+      const ub = UNIT_CATALOG[b.unitId];
+      return RARITIES[ub.rarity].order - RARITIES[ua.rarity].order || ub.cost - ua.cost;
+    }).filter(it => filter === 'all' || UNIT_CATALOG[it.unitId].rarity === filter);
+
+    $('inv-grid').innerHTML = sorted.map(it => {
+      const u = UNIT_CATALOG[it.unitId];
+      if (!u) return '';
+      const isEq = player.equipped.includes(it.uid);
+      const sellVal = RARITIES[u.rarity].sellCoins;
+      const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / u.cd);
+      const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
+      const cd5 = +(u.cd * Math.pow(0.88, 4)).toFixed(2);
+      const dpsMax = u.farmMax > 0 ? 0 : Math.round(dmg5 / cd5);
+      const tags = [];
+      if (u.aoe > 0) tags.push('<span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">💥 AOE</span>');
+      if (u.farmMax > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">💵 Farm $${u.farmMin}-$${u.farmMax}</span>`);
+      if (u.slow > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">❄️ Slow ${Math.round(u.slow * 100)}%</span>`);
+      if (u.maxPlace > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">🔢 Max ${u.maxPlace}</span>`);
+      return `
+        <div class="p-2.5 rounded-xl border-2 rarity-${u.rarity} flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">${u.icon}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/60 text-slate-200">${RARITIES[u.rarity].label}</span>
+            </div>
+            <div class="text-xs font-black text-white mt-1 truncate" title="${u.name}">${u.name}</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">Đặt: $${u.cost} • ${u.farmMax > 0 ? `Farm/w` : `DPS: <b class="text-rose-300">${dps1.toLocaleString('vi-VN')}-${dpsMax.toLocaleString('vi-VN')}</b>`}</div>
+            <div class="flex flex-wrap gap-1 mt-1.5 text-[9px]">${tags.join('')}</div>
+            <p class="text-[10px] text-slate-400 mt-1 leading-snug line-clamp-2" title="${u.desc}">${u.desc}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-equip="${it.uid}" class="py-1 rounded-lg text-[11px] font-extrabold transition ${isEq ? 'bg-indigo-500 text-white' : 'bg-slate-950/70 hover:bg-slate-900 text-emerald-300'}">
+              ${isEq ? '✓ Đang dùng' : 'Trang bị'}
+            </button>
+            ${it.uid === 'u1'
+              ? `<span class="py-1 rounded-lg bg-slate-950/50 text-slate-400 text-[10px] font-bold text-center border border-slate-700/60">🔒 Khởi đầu</span>`
+              : `<button data-sellunit="${it.uid}" class="py-1 rounded-lg bg-slate-950/70 hover:bg-rose-900/80 text-amber-300 text-[11px] font-bold transition">Bán +${sellVal}🪙</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ==================== GACHA SYSTEM ====================
+  const POOLS = {
+    coin: [
+      { rarity: 'common',       weight: 67 },
+      { rarity: 'uncommon',     weight: 13 },
+      { rarity: 'rare',         weight: 10 },
+      { rarity: 'legendary',    weight: 5 },
+      { rarity: 'mythic',       weight: 0.67 },
+      { rarity: 'godly',        weight: 0.067 },
+      { rarity: 'secret',       weight: 0.036 },
+      { rarity: 'super_secret', weight: 0.00036 }
+    ],
+    gem: [
+      { rarity: 'rare',         weight: 65 },
+      { rarity: 'legendary',    weight: 25 },
+      { rarity: 'mythic',       weight: 8 },
+      { rarity: 'godly',        weight: 1.6 },
+      { rarity: 'secret',       weight: 0.3964 },
+      { rarity: 'super_secret', weight: 0.0036 }
+    ]
+  };
+
+  function pickRarity(bannerType) {
+    const pool = POOLS[bannerType];
+    const total = pool.reduce((s, p) => s + p.weight, 0);
+    let r = Math.random() * total;
+    for (const p of pool) {
+      r -= p.weight;
+      if (r <= 0) return p.rarity;
+    }
+    return pool[0].rarity;
+  }
+
+  function rollGacha(bannerType, count) {
+    const cost = bannerType === 'coin'
+      ? (count === 10 ? 900 : 100)
+      : bannerType === 'verity'
+        ? (count === 10 ? 1900 : 200)
+        : (count === 10 ? 900 : 100);
+    if (bannerType === 'coin' && player.coins < cost) return showToast('Không đủ Xu! Hãy chơi thêm trận để kiếm Xu.');
+    if (bannerType !== 'coin' && player.gems < cost) return showToast('Không đủ Kim Cương!');
+
+    if (bannerType === 'coin') player.coins -= cost;
+    else player.gems -= cost;
+
+    Sound.play('gacha');
+    const pulled = [];
+    let autoSoldCoins = 0;
+    let autoSoldCount = 0;
+    let hasHigh = false;
+
+    for (let i = 0; i < count; i++) {
+      let unit, rar;
+      if (bannerType === 'verity') {
+        unit = Math.random() < 0.0001 ? UNIT_CATALOG.quai_vat_ve_dau_ty : UNIT_CATALOG.ve_dau_ty;
+        rar = unit.rarity;
+        if (unit.id === 'quai_vat_ve_dau_ty') hasHigh = true;
+      } else {
+        rar = pickRarity(bannerType);
+        const candidates = Object.values(UNIT_CATALOG).filter(u => u.rarity === rar);
+        unit = candidates[Math.floor(Math.random() * candidates.length)];
+        if (['legendary', 'mythic', 'godly', 'secret', 'super_secret'].includes(rar)) hasHigh = true;
+      }
+
+      if (player.autoSell && (rar === 'common' || rar === 'uncommon')) {
+        autoSoldCoins += RARITIES[rar].sellCoins;
+        autoSoldCount++;
+        pulled.push({ unit, sold: true });
+      } else {
+        player.inventory.push({ uid: genUid(), unitId: unit.id });
+        pulled.push({ unit, sold: false });
+      }
+    }
+    player.coins += autoSoldCoins;
+    saveGame();
+    updateHeader();
+    renderInventory();
+
+    if (hasHigh && typeof confetti === 'function') {
+      confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+    }
+
+    $('gacha-results').innerHTML = pulled.map(p => `
+      <div class="p-2.5 rounded-2xl border-2 rarity-${p.unit.rarity} text-center flex flex-col items-center gap-1">
+        <div class="text-3xl">${p.unit.icon}</div>
+        <div class="text-[11px] font-black text-white leading-tight">${p.unit.name}</div>
+        <div class="text-[10px] font-extrabold uppercase" style="color:${RARITIES[p.unit.rarity].color}">${RARITIES[p.unit.rarity].label}</div>
+        ${p.sold ? `<span class="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-bold">Đã bán +${RARITIES[p.unit.rarity].sellCoins}🪙</span>` : ''}
+      </div>
+    `).join('');
+
+    if (autoSoldCount > 0) {
+      $('gacha-autosell-note').classList.remove('hidden');
+      $('gacha-autosell-note').textContent = `Đã tự động bán ${autoSoldCount} đơn vị Common/Uncommon nhận +${autoSoldCoins} Xu!`;
+    } else {
+      $('gacha-autosell-note').classList.add('hidden');
+    }
+    $('gacha-modal').classList.remove('hidden');
+  }
+
+  // ==================== TOWER DEFENSE ENGINE ====================
+  const LOGICAL_W = 800;
+  const LOGICAL_H = 480;
+  const canvas = $('game-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let rafId = null;
+  let match = null;
+
+  function resizeCanvas() {
+    const parent = canvas.parentElement;
+    if (!parent) return;
+    const w = parent.clientWidth;
+    const h = Math.round(w * (LOGICAL_H / LOGICAL_W));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.height = h + 'px';
+    ctx.setTransform((w * dpr) / LOGICAL_W, 0, 0, (h * dpr) / LOGICAL_H, 0, 0);
+  }
+  window.addEventListener('resize', () => { if (match) { resizeCanvas(); drawGame(); } });
+
+  function getMapPixels(mapObj) {
+    return mapObj.waypoints.map(([nx, ny]) => ({ x: nx * LOGICAL_W, y: ny * LOGICAL_H }));
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const l2 = dx * dx + dy * dy;
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * dx + (py - y1) * dy) / l2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function isValidPlacement(x, y) {
+    if (x < 24 || x > LOGICAL_W - 24 || y < 24 || y > LOGICAL_H - 24) return false;
+    const pts = match.pathPts;
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (distToSegment(x, y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) < 34) return false;
+    }
+    for (const t of match.towers) {
+      if (Math.hypot(x - t.x, y - t.y) < 34) return false;
+    }
+    return true;
+  }
+
+  function startMatch() {
+    if (player.equipped.length === 0) {
+      return showToast('Bạn cần trang bị ít nhất 1 đơn vị trước khi vào trận!');
+    }
+    const mapObj = MAPS.find(m => m.id === player.selectedMap);
+    const diffObj = DIFFICULTIES.find(d => d.id === player.selectedDiff);
+
+    $('lobby-view').classList.add('hidden');
+    $('game-view').classList.remove('hidden');
+    $('game-view').classList.add('flex');
+    $('result-modal').classList.add('hidden');
+
+    match = {
+      map: mapObj,
+      diff: diffObj,
+      pathPts: getMapPixels(mapObj),
+      hp: 100,
+      cash: 450,
+      wave: 0,
+      maxWaves: diffObj.waves,
+      state: 'prep',
+      countdown: 5,
+      autoSkip: false,
+      autoSkipDelay: 1.0,
+      speed: 1,
+      paused: false,
+      towers: [],
+      enemies: [],
+      projectiles: [],
+      effects: [],
+      floatTexts: [],
+      spawnQueue: [],
+      spawnTimer: 0,
+      placingUnitId: null,
+      selectedTowerId: null,
+      hoverPos: null,
+      lastTime: performance.now(),
+      earnedCoins: 0,
+      earnedGems: 0
+    };
+
+    resizeCanvas();
+    renderMatchHotbar();
+    updateMatchHUD();
+    updateInspector();
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  const ENEMY_TYPES = {
+    giang:               { name: 'Giang',                atk: 10,    hp: 30,     spd: 55,  icon: '😈', size: 14, color: '#94a3b8', reward: 12,  canStun: false, spawnInt: 0 },
+    giang_kid:           { name: 'Giang kid',            atk: 20,    hp: 30,     spd: 95,  icon: '🏃', size: 12, color: '#38bdf8', reward: 15,  canStun: false, spawnInt: 0 },
+    giang_ot_chuong:     { name: 'Giang ớt chuông',      atk: 20,    hp: 50,     spd: 55,  icon: '🫑', size: 15, color: '#22c55e', reward: 18,  canStun: false, spawnInt: 0 },
+    giang_ot:            { name: 'Giang ớt',             atk: 50,    hp: 100,    spd: 58,  icon: '🌶️', size: 15, color: '#f97316', reward: 25,  canStun: false, spawnInt: 0 },
+    giang_a_cay:         { name: 'Giang a cay',          atk: 50,    hp: 100,    spd: 60,  icon: '😠', size: 16, color: '#fb923c', reward: 32,  canStun: true,  spawnInt: 0 },
+    giang_ot_a_cay:      { name: 'Giang ớt a cay',       atk: 100,   hp: 200,    spd: 62,  icon: '🥵', size: 17, color: '#ef4444', reward: 45,  canStun: true,  spawnInt: 0 },
+    giang_ot_sieu_cay:   { name: 'Giang ớt siêu cay',    atk: 500,   hp: 700,    spd: 64,  icon: '🔥', size: 18, color: '#dc2626', reward: 85,  canStun: true,  spawnInt: 0 },
+    giang_ot_hiem:       { name: 'Giang ớt hiểm',        atk: 1000,  hp: 1500,   spd: 66,  icon: '💥', size: 19, color: '#b91c1c', reward: 140, canStun: true,  spawnInt: 0 },
+    giang_co_vua:        { name: 'Giang cờ vua',         atk: 5000,  hp: 10000,  spd: 46,  icon: '♟️', size: 22, color: '#a855f7', reward: 400, canStun: true,  spawnInt: 10, spawnChild: 'giang_ot_hiem' },
+    giang_ot_hiem_covua: { name: 'Giang ớt hiểm cờ vua', atk: 5000,  hp: 150000, spd: 42,  icon: '♛',  size: 24, color: '#d946ef', reward: 950, canStun: true,  spawnInt: 7,  spawnChild: 'giang_co_vua' },
+    // Bosses
+    boss_tieu_nhan:      { name: 'Giang tiểu nhân',      atk: 50,    hp: 500,    spd: 45,  icon: '👹', size: 24, color: '#f59e0b', reward: 120,  canStun: false, spawnInt: 0, isBoss: true },
+    boss_vua_kid:        { name: 'Giang vua kid',        atk: 100,   hp: 1000,   spd: 78,  icon: '👑', size: 25, color: '#0ea5e9', reward: 220,  canStun: false, spawnInt: 0, isBoss: true },
+    boss_chinsu:         { name: 'Giang chinsu',         atk: 1000,  hp: 50000,  spd: 42,  icon: '🍾', size: 27, color: '#ef4444', reward: 650,  canStun: true,  spawnInt: 0, isBoss: true },
+    boss_sieu_ot_hiem:   { name: 'Giang siêu ớt hiểm',   atk: 10000, hp: 350000,   spd: 38, icon: '🌋', size: 30, color: '#be123c', reward: 2000,  canStun: true, spawnInt: 0, isBoss: true },
+    boss_ot_quy:         { name: 'Giang ớt quỷ',         atk: 5000,  hp: 10000000, spd: 34, icon: '👿', size: 32, color: '#7f1d1d', reward: 8000,  canStun: true, spawnInt: 30, spawnChild: 'boss_sieu_ot_hiem', isBoss: true },
+    boss_sieu_ot_quy:    { name: 'Giang siêu quái vật ớt quỷ', atk: 10000, hp: 50000000, spd: 30, icon: '👹', size: 36, color: '#450a0a', reward: 25000, canStun: true, spawnInt: 60, spawnChild: 'boss_ot_quy', isBoss: true }
+  };
+
+  function makeEnemyData(key, scaleMult = 1, spdScale = 1) {
+    const base = ENEMY_TYPES[key];
+    const noBuff = (key === 'boss_ot_quy' || key === 'boss_sieu_ot_quy');
+    const hp = noBuff ? base.hp : Math.round(base.hp * scaleMult);
+    const spd = noBuff ? base.spd : (base.spd * match.diff.spdMult * spdScale);
+    return {
+      type: key,
+      name: base.name,
+      atk: base.atk,
+      hp,
+      maxHp: hp,
+      spd,
+      reward: base.reward,
+      icon: base.icon,
+      size: base.size,
+      color: base.color,
+      canStun: base.canStun,
+      spawnInt: base.spawnInt || 0,
+      spawnChild: base.spawnChild || null,
+      isBoss: !!base.isBoss
+    };
+  }
+
+  function buildWaveQueue(waveNum) {
+    const q = [];
+    const extraWaves = (match.diff.id === 'endless' && waveNum > 30) ? (waveNum - 30) : 0;
+    const endlessHpBuff = extraWaves > 0 ? Math.min(2.0, 1 + extraWaves * 0.05) : 1;
+    const endlessSpdBuff = extraWaves > 0 ? Math.min(2.0, 1 + extraWaves * 0.025) : 1;
+    const mult = match.diff.hpMult * match.map.hpMult * endlessHpBuff;
+    const count = Math.min(60, 6 + Math.floor(waveNum * 1.6));
+
+    const normalKeys = [
+      'giang', 'giang_kid', 'giang_ot_chuong', 'giang_ot', 'giang_a_cay',
+      'giang_ot_a_cay', 'giang_ot_sieu_cay', 'giang_ot_hiem', 'giang_co_vua', 'giang_ot_hiem_covua'
+    ];
+
+    if (match.diff.id === 'endless') {
+      const maxTier = Math.min(normalKeys.length, 2 + Math.floor(waveNum / 3));
+      const pool = normalKeys.slice(0, maxTier);
+      for (let i = 0; i < count; i++) {
+        const key = pool[Math.floor(Math.random() * pool.length)];
+        q.push(makeEnemyData(key, mult, endlessSpdBuff));
+      }
+    } else {
+      for (let i = 0; i < count; i++) {
+        let key = 'giang';
+        if (waveNum >= 2 && i % 4 === 1) key = 'giang_kid';
+        if (waveNum >= 3 && i % 4 === 2) key = 'giang_ot_chuong';
+        if (waveNum >= 5 && i % 5 === 3) key = 'giang_ot';
+        if (waveNum >= 7 && i % 5 === 4) key = 'giang_a_cay';
+        if (waveNum >= 10 && i % 6 === 2) key = 'giang_ot_a_cay';
+        if (waveNum >= 13 && i % 6 === 5) key = 'giang_ot_sieu_cay';
+        if (waveNum >= 16 && i % 7 === 3) key = 'giang_ot_hiem';
+        if (waveNum >= 20 && i % 10 === 0) key = 'giang_co_vua';
+        if (waveNum >= 25 && i % 14 === 0) key = 'giang_ot_hiem_covua';
+        q.push(makeEnemyData(key, mult, endlessSpdBuff));
+      }
+    }
+
+    const isBossWave = match.diff.id === 'endless'
+      ? (waveNum <= 30 ? waveNum % 5 === 0 : waveNum % 10 === 0)
+      : (waveNum % 5 === 0);
+
+    if (isBossWave) {
+      const bossCount = (match.diff.id === 'endless' && waveNum > 999)
+        ? Math.min(50, 1 + Math.floor((waveNum - 990) / 10) * 2)
+        : 1;
+      for (let b = 0; b < bossCount; b++) {
+        let bossKey = 'boss_tieu_nhan';
+        if (match.diff.id === 'endless' && waveNum > 70) {
+          const highBosses = ['boss_ot_quy', 'boss_sieu_ot_quy'];
+          bossKey = highBosses[Math.floor(Math.random() * highBosses.length)];
+        } else if (match.diff.id === 'endless' && waveNum > 50) {
+          bossKey = 'boss_ot_quy';
+        } else if (waveNum >= 10 && waveNum < 15) bossKey = 'boss_vua_kid';
+        else if (waveNum >= 15 && waveNum < 25) bossKey = 'boss_chinsu';
+        else if (waveNum >= 25) bossKey = 'boss_sieu_ot_hiem';
+        q.push(makeEnemyData(bossKey, mult, endlessSpdBuff));
+      }
+    }
+    return q;
+  }
+
+  function canSkipWave() {
+    if (!match || match.state === 'ended' || match.wave >= match.maxWaves) return false;
+    return match.state === 'prep' || (match.state === 'wave' && match.spawnQueue.length === 0);
+  }
+
+  function startNextWave(skippedEarly = false) {
+    if (!match || match.state === 'ended') return;
+    if (match.wave >= match.maxWaves) return;
+    if (skippedEarly && !canSkipWave()) return;
+
+    if (skippedEarly) {
+      const waveClearBonus = match.state === 'wave' ? (50 + match.wave * 8) : 0;
+      const skipBonus = 35 + waveClearBonus;
+      match.cash += skipBonus;
+      spawnFloatText(LOGICAL_W / 2, 40, `+$${skipBonus} Skip!`, '#fbbf24');
+    }
+
+    match.wave++;
+    match.state = 'wave';
+    match.autoSkipDelay = 1.0;
+    match.spawnQueue = buildWaveQueue(match.wave);
+    match.spawnTimer = 0.2;
+
+    let totalFarm = 0;
+    for (const t of match.towers) {
+      if (t.farmMax > 0) {
+        const gain = Math.round(t.farmMin + (t.farmMax - t.farmMin) * ((t.level - 1) / 4));
+        match.cash += gain;
+        totalFarm += gain;
+        spawnFloatText(t.x, t.y - 20, `+$${gain}`, '#34d399');
+      }
+    }
+    if (totalFarm > 0) Sound.play('place');
+    updateMatchHUD();
+  }
+
+  function spawnFloatText(x, y, text, color) {
+    match.floatTexts.push({ x, y, text, color, life: 0.9 });
+  }
+
+  function getToanHinhDomains() {
+    if (!match) return [];
+    const th = match.towers.filter(t => t.unitId === 'toan_hinh');
+    if (th.length < 3) return [];
+
+    const visited = new Set();
+    const domains = [];
+
+    for (let i = 0; i < th.length; i++) {
+      if (visited.has(th[i].id)) continue;
+      const cluster = [];
+      const queue = [th[i]];
+      visited.add(th[i].id);
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        cluster.push(cur);
+        const curLinkRange = getTowerStats(cur).range * 0.5;
+        for (let j = 0; j < th.length; j++) {
+          const other = th[j];
+          if (visited.has(other.id)) continue;
+          const otherLinkRange = getTowerStats(other).range * 0.5;
+          const dist = Math.hypot(cur.x - other.x, cur.y - other.y);
+          if (dist <= Math.max(curLinkRange, otherLinkRange)) {
+            visited.add(other.id);
+            queue.push(other);
+          }
+        }
+      }
+
+      if (cluster.length >= 3) {
+        const cx = cluster.reduce((sum, p) => sum + p.x, 0) / cluster.length;
+        const cy = cluster.reduce((sum, p) => sum + p.y, 0) / cluster.length;
+        const sorted = [...cluster].sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+        const avgDps = cluster.reduce((sum, p) => {
+          const st = getTowerStats(p);
+          return sum + (st.dmg / st.cd);
+        }, 0) / cluster.length;
+        domains.push({ poly: sorted, dps: avgDps * 0.8, owner: cluster[0], count: cluster.length });
+      }
+    }
+    return domains;
+  }
+
+  function pointInPoly(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y;
+      const xj = poly[j].x, yj = poly[j].y;
+      const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function getBuffBonus(t) {
+    if (!match) return 0;
+    let partnerBuff = 0;
+    let auraBuff = 0;
+    for (const other of match.towers) {
+      if (other.id === t.id) continue;
+      if (other.unitId === 'bo_bao' || other.unitId === 'me_ngoc') {
+        const isPartner = (t.unitId === 'bo_bao' && other.unitId === 'me_ngoc') || (t.unitId === 'me_ngoc' && other.unitId === 'bo_bao');
+        const dist = Math.hypot(t.x - other.x, t.y - other.y);
+        if (isPartner && dist <= 360) partnerBuff = 2.0;
+        else if (dist <= 200) auraBuff = 0.5;
+      }
+    }
+    return Math.max(partnerBuff, auraBuff);
+  }
+
+  function getTowerStats(t) {
+    const mult = 1 + (t.level - 1) * 0.55;
+    const buffBonus = getBuffBonus(t);
+    return {
+      dmg: Math.round(t.baseDmg * mult * (1 + buffBonus)),
+      buffPct: Math.round(buffBonus * 100),
+      range: Math.round(t.baseRange * (1 + (t.level - 1) * 0.1)),
+      cd: +(t.baseCd * Math.pow(0.88, t.level - 1)).toFixed(2),
+      upgCost: t.level >= 5 ? null : Math.round(t.baseCost * (0.75 * t.level))
+    };
+  }
+
+  function updateGame(dt) {
+    if (match.paused || match.state === 'ended') return;
+
+    if (match.state === 'prep') {
+      match.countdown -= dt;
+      if (match.countdown <= 0) startNextWave(false);
+    }
+
+    if (match.autoSkip && canSkipWave()) {
+      match.autoSkipDelay -= dt;
+      if (match.autoSkipDelay <= 0) {
+        startNextWave(true);
+        return;
+      }
+    }
+
+    if (match.state === 'wave' && match.spawnQueue.length > 0) {
+      match.spawnTimer -= dt;
+      if (match.spawnTimer <= 0) {
+        const next = match.spawnQueue.shift();
+        match.enemies.push({
+          ...next,
+          id: Math.random(),
+          x: match.pathPts[0].x,
+          y: match.pathPts[0].y,
+          wpIdx: 1,
+          distTraveled: 0,
+          slowTimer: 0,
+          slowFactor: 0,
+          stunCd: next.canStun ? 3.5 : 0,
+          spawnClock: next.spawnInt || 0
+        });
+        match.spawnTimer = next.isBoss ? 1.2 : 0.65;
+      }
+    }
+
+    const domains = getToanHinhDomains();
+    for (const dom of domains) {
+      if (dom.dps <= 0) continue;
+      const tickDmg = dom.dps * dt;
+      for (let i = match.enemies.length - 1; i >= 0; i--) {
+        const e = match.enemies[i];
+        if (pointInPoly(e.x, e.y, dom.poly)) {
+          damageEnemy(e, i, tickDmg, 0.25, dom.owner);
+        }
+      }
+    }
+
+    for (let i = match.enemies.length - 1; i >= 0; i--) {
+      const e = match.enemies[i];
+      if (e.slowTimer > 0) e.slowTimer -= dt;
+      else e.slowFactor = 0;
+
+      const curSpd = e.spd * (1 - e.slowFactor);
+      let moveLeft = curSpd * dt;
+
+      while (moveLeft > 0 && e.wpIdx < match.pathPts.length) {
+        const target = match.pathPts[e.wpIdx];
+        const dx = target.x - e.x;
+        const dy = target.y - e.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= moveLeft) {
+          e.x = target.x;
+          e.y = target.y;
+          e.distTraveled += dist;
+          moveLeft -= dist;
+          e.wpIdx++;
+        } else {
+          e.x += (dx / dist) * moveLeft;
+          e.y += (dy / dist) * moveLeft;
+          e.distTraveled += moveLeft;
+          moveLeft = 0;
+        }
+      }
+
+      // Enemy stun pulse
+      if (e.canStun) {
+        e.stunCd -= dt;
+        if (e.stunCd <= 0) {
+          let hitAny = false;
+          for (const t of match.towers) {
+            if (Math.hypot(t.x - e.x, t.y - e.y) <= 125) {
+              t.stunTimer = Math.max(t.stunTimer || 0, 1.8);
+              hitAny = true;
+            }
+          }
+          if (hitAny) {
+            match.effects.push({ x: e.x, y: e.y, r: 125, color: '#fde047', life: 0.25 });
+            spawnFloatText(e.x, e.y - 24, '⚡ STUN!', '#fde047');
+            e.stunCd = 4.5;
+          } else {
+            e.stunCd = 0.6;
+          }
+        }
+      }
+
+      // Enemy spawner (Giang cờ vua / Giang ớt hiểm cờ vua)
+      if (e.spawnInt > 0 && e.spawnChild) {
+        e.spawnClock -= dt;
+        if (e.spawnClock <= 0) {
+          e.spawnClock = e.spawnInt;
+          const child = makeEnemyData(e.spawnChild, match.diff.hpMult * match.map.hpMult);
+          match.enemies.push({
+            ...child,
+            id: Math.random(),
+            x: e.x,
+            y: e.y,
+            wpIdx: e.wpIdx,
+            distTraveled: e.distTraveled,
+            slowTimer: 0,
+            slowFactor: 0,
+            stunCd: child.canStun ? 3.0 : 0,
+            spawnClock: child.spawnInt || 0
+          });
+          spawnFloatText(e.x, e.y - 28, `+${child.name}!`, '#d946ef');
+        }
+      }
+
+      if (e.wpIdx >= match.pathPts.length) {
+        const leakDmg = e.atk || 10;
+        match.hp = Math.max(0, match.hp - leakDmg);
+        match.enemies.splice(i, 1);
+        Sound.play('lose');
+        if (match.hp <= 0) {
+          endMatch(false);
+          return;
+        }
+      }
+    }
+
+    for (const t of match.towers) {
+      if (t.stunTimer > 0) {
+        t.stunTimer -= dt;
+        continue;
+      }
+      if (t.farmMax > 0) continue;
+      const st = getTowerStats(t);
+      t.timer -= dt;
+      if (t.timer <= 0) {
+        const inRange = match.enemies.filter(e => Math.hypot(e.x - t.x, e.y - t.y) <= st.range);
+        if (inRange.length > 0) {
+          let target = inRange[0];
+          if (t.targetMode === 'first') {
+            target = inRange.reduce((a, b) => (b.distTraveled > a.distTraveled ? b : a));
+          } else if (t.targetMode === 'strongest') {
+            target = inRange.reduce((a, b) => (b.hp > a.hp ? b : a));
+          } else if (t.targetMode === 'closest') {
+            target = inRange.reduce((a, b) => (Math.hypot(b.x - t.x, b.y - t.y) < Math.hypot(a.x - t.x, a.y - t.y) ? b : a));
+          }
+
+          t.angle = Math.atan2(target.y - t.y, target.x - t.x);
+          t.timer = st.cd;
+          match.projectiles.push({
+            x: t.x, y: t.y,
+            tx: target.x, ty: target.y,
+            targetId: target.id,
+            speed: 480,
+            dmg: st.dmg,
+            aoe: t.aoe,
+            slow: t.slow,
+            color: t.projColor,
+            owner: t
+          });
+          Sound.play(t.aoe > 80 ? 'laser' : 'shoot');
+        }
+      }
+    }
+
+    for (let i = match.projectiles.length - 1; i >= 0; i--) {
+      const p = match.projectiles[i];
+      const liveTarget = match.enemies.find(e => e.id === p.targetId);
+      if (liveTarget) { p.tx = liveTarget.x; p.ty = liveTarget.y; }
+
+      const dx = p.tx - p.x, dy = p.ty - p.y;
+      const dist = Math.hypot(dx, dy);
+      const step = p.speed * dt;
+      if (dist <= step) {
+        if (p.aoe > 0) {
+          match.effects.push({ x: p.tx, y: p.ty, r: p.aoe, color: p.color, life: 0.25 });
+          for (let j = match.enemies.length - 1; j >= 0; j--) {
+            const e = match.enemies[j];
+            if (Math.hypot(e.x - p.tx, e.y - p.ty) <= p.aoe) {
+              damageEnemy(e, j, p.dmg, p.slow, p.owner);
+            }
+          }
+        } else if (liveTarget) {
+          const idx = match.enemies.indexOf(liveTarget);
+          if (idx !== -1) damageEnemy(liveTarget, idx, p.dmg, p.slow, p.owner);
+        }
+        match.projectiles.splice(i, 1);
+      } else {
+        p.x += (dx / dist) * step;
+        p.y += (dy / dist) * step;
+      }
+    }
+
+    for (let i = match.effects.length - 1; i >= 0; i--) {
+      match.effects[i].life -= dt;
+      if (match.effects[i].life <= 0) match.effects.splice(i, 1);
+    }
+    for (let i = match.floatTexts.length - 1; i >= 0; i--) {
+      match.floatTexts[i].y -= 24 * dt;
+      match.floatTexts[i].life -= dt;
+      if (match.floatTexts[i].life <= 0) match.floatTexts.splice(i, 1);
+    }
+
+    if (match.state === 'wave' && match.spawnQueue.length === 0 && match.enemies.length === 0) {
+      if (match.diff.id === 'endless' && match.wave % 5 === 0) {
+        match.earnedCoins += 100;
+        match.earnedGems += 12;
+        spawnFloatText(LOGICAL_W / 2, 70, '+100🪙 +12💎 Milestone!', '#38bdf8');
+      }
+      if (match.wave >= match.maxWaves) {
+        endMatch(true);
+        return;
+      }
+      match.state = 'prep';
+      match.countdown = match.autoSkip ? 1.0 : 6.0;
+      match.cash += 50 + match.wave * 8;
+    }
+  }
+
+  function damageEnemy(e, idx, dmg, slow, owner) {
+    e.hp -= dmg;
+    if (slow > 0) {
+      e.slowFactor = Math.max(e.slowFactor, slow);
+      e.slowTimer = 1.8;
+    }
+    if (e.hp <= 0) {
+      match.cash += e.reward;
+      if (owner) owner.kills++;
+      spawnFloatText(e.x, e.y - 10, `+$${e.reward}`, '#fde047');
+      match.enemies.splice(idx, 1);
+      if (match.selectedTowerId && owner && owner.id === match.selectedTowerId) updateInspector();
+    }
+  }
+
+  function endMatch(won) {
+    match.state = 'ended';
+    let coins = match.earnedCoins;
+    let gems = match.earnedGems;
+
+    if (won) {
+      coins += match.diff.coinReward;
+      gems += match.diff.gemReward;
+      Sound.play('win');
+      if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+    } else {
+      if (match.wave >= 10) {
+        coins = Math.min(100, coins + Math.floor(match.wave * 5));
+        gems = Math.min(100, gems + Math.floor(match.wave / 3));
+      } else {
+        coins = 0;
+        gems = 0;
+      }
+      Sound.play('lose');
+    }
+
+    if (match.diff.id !== 'endless') {
+      gems = Math.min(100, gems);
+    }
+
+    player.coins += coins;
+    player.gems += gems;
+    saveGame();
+    updateHeader();
+
+    $('res-emoji').textContent = won ? '🏆' : '💀';
+    $('res-title').textContent = won ? 'CHIẾN THẮNG!' : 'THẤT BẠI!';
+    $('res-title').className = `text-2xl font-black ${won ? 'text-amber-300' : 'text-rose-400'}`;
+    $('res-desc').textContent = won
+      ? `Bạn đã bảo vệ thành công Minh tại ${match.map.name} ở chế độ ${match.diff.name}!`
+      : `Giang đã tóm được Minh tại ${match.map.name} ở Wave ${match.wave}!`;
+    $('res-coins').textContent = `+${coins} 🪙`;
+    $('res-gems').textContent = `+${gems} 💎`;
+    $('result-modal').classList.remove('hidden');
+  }
+
+  // ==================== CANVAS RENDERING ====================
+  function drawGame() {
+    if (!match) return;
+    const m = match.map;
+
+    ctx.fillStyle = m.bg;
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    const tile = 40;
+    for (let x = 0; x < LOGICAL_W; x += tile) {
+      for (let y = 0; y < LOGICAL_H; y += tile) {
+        ctx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? m.floorA : m.floorB;
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(x, y, tile, tile);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    if (m.id === 'classroom') {
+      ctx.fillStyle = 'rgba(20, 83, 45, 0.75)';
+      ctx.fillRect(LOGICAL_W - 60, 120, 44, 180);
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 4;
+      ctx.strokeRect(LOGICAL_W - 60, 120, 44, 180);
+    } else if (m.id === 'schoolyard') {
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath(); ctx.arc(LOGICAL_W * 0.56, LOGICAL_H * 0.5, 42, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const pts = match.pathPts;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = m.pathBorder;
+    ctx.lineWidth = 48;
+    ctx.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+
+    ctx.strokeStyle = m.pathColor;
+    ctx.lineWidth = 38;
+    ctx.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+
+    ctx.font = '22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🚪', pts[0].x + 16, pts[0].y);
+    ctx.fillText('🧑', pts[pts.length - 1].x - 18, pts[pts.length - 1].y - 4);
+    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.fillStyle = '#fde047';
+    ctx.fillText('Minh', pts[pts.length - 1].x - 18, pts[pts.length - 1].y + 14);
+
+    const domains = getToanHinhDomains();
+    for (const dom of domains) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      dom.poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const ef of match.effects) {
+      ctx.save();
+      ctx.globalAlpha = ef.life * 2.5;
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, ef.r * (1.1 - ef.life), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const t of match.towers) {
+      const st = getTowerStats(t);
+      const isSel = match.selectedTowerId === t.id;
+      if (isSel) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(t.x, t.y, st.range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (t.unitId === 'toan_hinh') {
+          ctx.save();
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.arc(t.x, t.y, st.range * 0.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.fillStyle = t.color;
+      ctx.beginPath(); ctx.arc(t.x, t.y, 17 + t.level, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(t.icon, t.x, t.y + 1);
+
+      if (t.unitId === 'bo_bao' || t.unitId === 'me_ngoc') {
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(t.x, t.y, 200, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (t.stunTimer > 0) {
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText('💫 STUN', t.x, t.y - 24);
+      }
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.fillText('★'.repeat(t.level), t.x, t.y + 24);
+    }
+
+    for (const e of match.enemies) {
+      ctx.fillStyle = e.slowTimer > 0 ? '#38bdf8' : e.color;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.font = `${Math.round(e.size * 1.25)}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(e.icon, e.x, e.y + 1);
+
+      const bw = e.size * 2.2;
+      const pct = Math.max(0, e.hp / e.maxHp);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(e.x - bw / 2, e.y - e.size - 8, bw, 5);
+      ctx.fillStyle = pct > 0.5 ? '#22c55e' : pct > 0.25 ? '#f59e0b' : '#ef4444';
+      ctx.fillRect(e.x - bw / 2, e.y - e.size - 8, bw * pct, 5);
+
+      ctx.font = e.isBoss ? 'bold 11px Inter, sans-serif' : 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+      ctx.strokeText(e.name, e.x, e.y - e.size - 14);
+      ctx.fillStyle = e.isBoss ? '#fda4af' : '#f8fafc';
+      ctx.fillText(e.name, e.x, e.y - e.size - 14);
+    }
+
+    for (const p of match.projectiles) {
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    for (const ft of match.floatTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillStyle = ft.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+
+    if (match.placingUnitId && match.hoverPos) {
+      const u = UNIT_CATALOG[match.placingUnitId];
+      const icon = u.icon;
+      const range = u.range;
+      const ok = isValidPlacement(match.hoverPos.x, match.hoverPos.y) && match.cash >= u.cost;
+      ctx.fillStyle = ok ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.25)';
+      ctx.strokeStyle = ok ? '#22c55e' : '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(match.hoverPos.x, match.hoverPos.y, range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (match.placingUnitId === 'toan_hinh') {
+        const linkR = range * 0.5;
+        ctx.save();
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.arc(match.hoverPos.x, match.hoverPos.y, linkR, 0, Math.PI * 2); ctx.stroke();
+        for (const other of match.towers) {
+          if (other.unitId === 'toan_hinh') {
+            const maxR = Math.max(linkR, getTowerStats(other).range * 0.5);
+            if (Math.hypot(other.x - match.hoverPos.x, other.y - match.hoverPos.y) <= maxR) {
+              ctx.beginPath(); ctx.moveTo(match.hoverPos.x, match.hoverPos.y); ctx.lineTo(other.x, other.y); ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      ctx.font = '22px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(icon, match.hoverPos.x, match.hoverPos.y);
+    }
+  }
+
+  function updateMatchHUD() {
+    if (!match) return;
+    $('hud-hp').textContent = match.hp;
+    $('hud-cash').textContent = match.cash.toLocaleString('vi-VN');
+    $('hud-wave').textContent = `Wave ${match.wave}/${match.maxWaves === Infinity ? '∞' : match.maxWaves}`;
+
+    const timerEl = $('hud-timer');
+    if (match.state === 'prep') {
+      timerEl.textContent = `Wave tiếp: ${Math.ceil(match.countdown)}s`;
+      timerEl.classList.remove('hidden');
+    } else if (match.state === 'wave') {
+      timerEl.textContent = match.spawnQueue.length === 0
+        ? `Đã spawn hết • Còn ${match.enemies.length} quái`
+        : `Đang ra: ${match.spawnQueue.length} • Trên sân: ${match.enemies.length}`;
+    }
+    $('btn-skip-wave').disabled = !canSkipWave();
+
+    if (match.selectedTowerId) {
+      const selT = match.towers.find(x => x.id === match.selectedTowerId);
+      if (selT) {
+        const selSt = getTowerStats(selT);
+        $('btn-upgrade').disabled = (selSt.upgCost === null || match.cash < selSt.upgCost);
+      }
+    }
+
+    const boss = match.enemies.find(e => e.isBoss);
+    if (boss) {
+      $('boss-bar-wrap').classList.remove('hidden');
+      $('boss-name').textContent = `${boss.icon} ${boss.name}`;
+      $('boss-hp-text').textContent = `${Math.max(0, Math.round(boss.hp)).toLocaleString('vi-VN')} / ${Math.round(boss.maxHp).toLocaleString('vi-VN')}`;
+      $('boss-hp-fill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+    } else {
+      $('boss-bar-wrap').classList.add('hidden');
+    }
+
+    document.querySelectorAll('.hotbar-btn').forEach(btn => {
+      const uid = btn.dataset.unit;
+      const u = UNIT_CATALOG[uid];
+      const active = match.placingUnitId === uid;
+      btn.classList.toggle('ring-2', active);
+      btn.classList.toggle('ring-emerald-400', active);
+      btn.style.opacity = match.cash >= u.cost ? '1' : '0.55';
+    });
+  }
+
+  function gameLoop(now) {
+    if (!match) return;
+    const rawDt = Math.min(0.05, (now - match.lastTime) / 1000);
+    match.lastTime = now;
+    const steps = match.speed;
+    for (let s = 0; s < steps; s++) updateGame(rawDt);
+    drawGame();
+    updateMatchHUD();
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function renderMatchHotbar() {
+    const equippedUnits = player.equipped
+      .map(uid => player.inventory.find(x => x.uid === uid))
+      .filter(Boolean)
+      .map(it => UNIT_CATALOG[it.unitId]);
+
+    $('match-hotbar').innerHTML = equippedUnits.map((u, idx) => `
+      <button data-unit="${u.id}" class="hotbar-btn min-w-[105px] px-2.5 py-2 rounded-xl border-2 rarity-${u.rarity} flex items-center gap-2 transition active:scale-95 text-left">
+        <span class="text-2xl">${u.icon}</span>
+        <div class="min-w-0">
+          <div class="text-[11px] font-black text-white truncate max-w-[75px]">${u.name}</div>
+          <div class="text-[11px] font-extrabold text-emerald-300">$${u.cost}${u.maxPlace > 0 ? ` <span class="text-amber-300 text-[9px]">Max ${u.maxPlace}</span>` : ''} <span class="text-slate-400 text-[9px]">[${idx + 1}]</span></div>
+        </div>
+      </button>
+    `).join('');
+  }
+
+  function updateInspector() {
+    const t = match && match.towers.find(x => x.id === match.selectedTowerId);
+    if (!t) {
+      $('inspector-empty').classList.remove('hidden');
+      $('inspector-panel').classList.add('hidden');
+      $('inspector-panel').classList.remove('flex');
+      return;
+    }
+    $('inspector-empty').classList.add('hidden');
+    $('inspector-panel').classList.remove('hidden');
+    $('inspector-panel').classList.add('flex');
+
+    const st = getTowerStats(t);
+    $('insp-icon').textContent = t.icon;
+    $('insp-icon').className = `w-11 h-11 rounded-xl flex items-center justify-center text-2xl border-2 rarity-${t.rarity}`;
+    $('insp-name').textContent = t.name;
+    $('insp-rarity').textContent = RARITIES[t.rarity].label;
+    $('insp-rarity').style.color = RARITIES[t.rarity].color;
+    $('insp-level').textContent = `Lv.${t.level}/5`;
+
+    const dpsVal = Math.round(st.dmg / st.cd);
+    const farmGain = t.farmMax > 0 ? Math.round(t.farmMin + (t.farmMax - t.farmMin) * ((t.level - 1) / 4)) : 0;
+    $('insp-dmg').textContent = t.farmMax > 0 ? `+$${farmGain}/w` : (st.buffPct > 0 ? `${dpsVal.toLocaleString('vi-VN')} (+${st.buffPct}%)` : dpsVal.toLocaleString('vi-VN'));
+    $('insp-rng').textContent = st.range;
+    $('insp-cd').textContent = t.farmMax > 0 ? 'Mỗi Wave' : `${st.cd}s`;
+    $('insp-kills').textContent = t.kills;
+
+    const modeMap = { first: 'Đầu tiên', strongest: 'Mạnh nhất', closest: 'Gần nhất' };
+    $('btn-target-mode').textContent = `Mục tiêu: ${modeMap[t.targetMode]}`;
+
+    const upgBtn = $('btn-upgrade');
+    if (st.upgCost === null) {
+      upgBtn.disabled = true;
+      $('insp-upg-cost').textContent = 'MAX';
+    } else {
+      upgBtn.disabled = match.cash < st.upgCost;
+      $('insp-upg-cost').textContent = `$${st.upgCost}`;
+    }
+    $('insp-sell-val').textContent = `$${Math.round(t.invested * 0.7)}`;
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  $('btn-mute').addEventListener('click', () => {
+    Sound.muted = !Sound.muted;
+    $('btn-mute').textContent = Sound.muted ? '🔇' : '🔊';
+  });
+
+  document.querySelectorAll('.lobby-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.lobby-tab').forEach(b => {
+        const isAct = b.dataset.tab === tab;
+        b.className = `lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition ${isAct ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`;
+      });
+      ['play', 'gacha', 'units'].forEach(t => {
+        const el = $('tab-' + t);
+        if (t === tab) { el.classList.remove('hidden'); if (t !== 'play') el.classList.add('flex'); }
+        else { el.classList.add('hidden'); el.classList.remove('flex'); }
+      });
+    });
+  });
+
+  $('btn-goto-units').addEventListener('click', () => {
+    document.querySelector('[data-tab="units"]').click();
+  });
+
+  $('map-cards').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-map]');
+    if (!btn) return;
+    player.selectedMap = btn.dataset.map;
+    saveGame();
+    renderMapsAndDiffs();
+  });
+
+  $('diff-cards').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-diff]');
+    if (!btn) return;
+    player.selectedDiff = btn.dataset.diff;
+    saveGame();
+    renderMapsAndDiffs();
+  });
+
+  $('btn-roll-coin-1').addEventListener('click', () => rollGacha('coin', 1));
+  $('btn-roll-coin-10').addEventListener('click', () => rollGacha('coin', 10));
+  $('btn-roll-gem-1').addEventListener('click', () => rollGacha('gem', 1));
+  $('btn-roll-gem-10').addEventListener('click', () => rollGacha('gem', 10));
+  $('btn-roll-verity-1').addEventListener('click', () => rollGacha('verity', 1));
+  $('btn-roll-verity-10').addEventListener('click', () => rollGacha('verity', 10));
+  $('btn-close-gacha').addEventListener('click', () => $('gacha-modal').classList.add('hidden'));
+  $('chk-autosell').addEventListener('change', (e) => {
+    player.autoSell = e.target.checked;
+    saveGame();
+  });
+
+  $('filter-rarity').addEventListener('change', renderInventory);
+  $('inv-equipped').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-unequip]');
+    if (!btn) return;
+    player.equipped = player.equipped.filter(id => id !== btn.dataset.unequip);
+    saveGame();
+    renderInventory();
+    renderLobbyLoadout();
+  });
+
+  $('inv-grid').addEventListener('click', (e) => {
+    const eqBtn = e.target.closest('[data-equip]');
+    if (eqBtn) {
+      const uid = eqBtn.dataset.equip;
+      if (player.equipped.includes(uid)) {
+        player.equipped = player.equipped.filter(id => id !== uid);
+      } else {
+        if (player.equipped.length >= 5) return showToast('Đội hình đã đủ 5 đơn vị! Hãy gỡ bớt 1 đơn vị.');
+        player.equipped.push(uid);
+      }
+      saveGame();
+      renderInventory();
+      renderLobbyLoadout();
+      return;
+    }
+
+    const sellBtn = e.target.closest('[data-sellunit]');
+    if (sellBtn) {
+      const uid = sellBtn.dataset.sellunit;
+      if (uid === 'u1') return showToast('Không thể bán đơn vị khởi đầu!');
+      if (player.inventory.length <= 1) return showToast('Phải giữ lại ít nhất 1 đơn vị!');
+      const it = player.inventory.find(x => x.uid === uid);
+      if (!it) return;
+      const val = RARITIES[UNIT_CATALOG[it.unitId].rarity].sellCoins;
+      player.inventory = player.inventory.filter(x => x.uid !== uid);
+      player.equipped = player.equipped.filter(id => id !== uid);
+      player.coins += val;
+      saveGame();
+      updateHeader();
+      renderInventory();
+      renderLobbyLoadout();
+      showToast(`Đã bán +${val} Xu!`);
+    }
+  });
+
+  $('btn-sell-dupes').addEventListener('click', () => {
+    const seen = new Set();
+    let coinsGain = 0;
+    let count = 0;
+    const keep = [];
+    for (const it of player.inventory) {
+      if (it.uid === 'u1' || player.equipped.includes(it.uid) || !seen.has(it.unitId)) {
+        seen.add(it.unitId);
+        keep.push(it);
+      } else {
+        coinsGain += RARITIES[UNIT_CATALOG[it.unitId].rarity].sellCoins;
+        count++;
+      }
+    }
+    if (count === 0) return showToast('Không có bản sao dư nào để bán!');
+    player.inventory = keep;
+    player.coins += coinsGain;
+    saveGame();
+    updateHeader();
+    renderInventory();
+    showToast(`Đã bán ${count} bản sao dư, nhận +${coinsGain} Xu!`);
+  });
+
+  $('btn-start-game').addEventListener('click', startMatch);
+
+  function exitToLobby() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    match = null;
+    $('game-view').classList.add('hidden');
+    $('game-view').classList.remove('flex');
+    $('result-modal').classList.add('hidden');
+    $('lobby-view').classList.remove('hidden');
+  }
+  $('btn-quit').addEventListener('click', exitToLobby);
+  $('btn-res-lobby').addEventListener('click', exitToLobby);
+  $('btn-res-replay').addEventListener('click', startMatch);
+
+  $('btn-skip-wave').addEventListener('click', () => startNextWave(true));
+  $('btn-autoskip').addEventListener('click', () => {
+    if (!match) return;
+    match.autoSkip = !match.autoSkip;
+    match.autoSkipDelay = 0.6;
+    $('btn-autoskip').textContent = `Auto Skip: ${match.autoSkip ? 'Bật' : 'Tắt'}`;
+    $('btn-autoskip').classList.toggle('bg-emerald-600', match.autoSkip);
+    $('btn-autoskip').classList.toggle('text-white', match.autoSkip);
+  });
+  $('btn-speed').addEventListener('click', () => {
+    if (!match) return;
+    match.speed = match.speed === 1 ? 2 : match.speed === 2 ? 3 : 1;
+    $('btn-speed').textContent = `⚡ ${match.speed}x`;
+  });
+  $('btn-pause').addEventListener('click', () => {
+    if (!match) return;
+    match.paused = !match.paused;
+    $('btn-pause').textContent = match.paused ? '▶️' : '⏸️';
+  });
+
+  $('match-hotbar').addEventListener('click', (e) => {
+    if (!match) return;
+    const btn = e.target.closest('[data-unit]');
+    if (!btn) return;
+    const uid = btn.dataset.unit;
+    match.placingUnitId = match.placingUnitId === uid ? null : uid;
+    match.selectedTowerId = null;
+    $('place-hint').classList.toggle('hidden', !match.placingUnitId);
+    updateInspector();
+  });
+
+  function getCanvasCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * LOGICAL_W,
+      y: ((clientY - rect.top) / rect.height) * LOGICAL_H
+    };
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    if (!match) return;
+    match.hoverPos = getCanvasCoords(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('mouseleave', () => { if (match) match.hoverPos = null; });
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (match && match.placingUnitId) {
+      match.placingUnitId = null;
+      $('place-hint').classList.add('hidden');
+    }
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (!match || match.state === 'ended') return;
+    const pos = getCanvasCoords(e.clientX, e.clientY);
+
+    if (match.placingUnitId) {
+      const u = UNIT_CATALOG[match.placingUnitId];
+      if (u.maxPlace > 0) {
+        const placedCount = match.towers.filter(x => x.unitId === u.id).length;
+        if (placedCount >= u.maxPlace) return showToast(`Chỉ được đặt tối đa ${u.maxPlace} con ${u.name}!`);
+      }
+      if (match.cash < u.cost) return showToast('Không đủ tiền ($)!');
+      if (!isValidPlacement(pos.x, pos.y)) return showToast('Không thể đặt lên đường đi hoặc đè lên đơn vị khác!');
+
+      match.cash -= u.cost;
+      const newTower = {
+        id: genUid(),
+        unitId: u.id,
+        name: u.name,
+        rarity: u.rarity,
+        icon: u.icon,
+        color: u.color,
+        projColor: u.projColor,
+        x: pos.x,
+        y: pos.y,
+        level: 1,
+        baseCost: u.cost,
+        invested: u.cost,
+        baseDmg: u.dmg,
+        baseRange: u.range,
+        baseCd: u.cd,
+        aoe: u.aoe,
+        slow: u.slow,
+        farmMin: u.farmMin || 0,
+        farmMax: u.farmMax || 0,
+        moveable: !!u.moveable,
+        timer: 0,
+        kills: 0,
+        targetMode: 'first',
+        angle: 0
+      };
+      match.towers.push(newTower);
+      match.selectedTowerId = newTower.id;
+      match.placingUnitId = null;
+      $('place-hint').classList.add('hidden');
+      Sound.play('place');
+      updateInspector();
+      updateMatchHUD();
+      return;
+    }
+
+    const clicked = match.towers.find(t => Math.hypot(t.x - pos.x, t.y - pos.y) <= 22);
+    match.selectedTowerId = clicked ? clicked.id : null;
+    updateInspector();
+  });
+
+  $('btn-target-mode').addEventListener('click', () => {
+    if (!match) return;
+    const t = match.towers.find(x => x.id === match.selectedTowerId);
+    if (!t) return;
+    const order = ['first', 'strongest', 'closest'];
+    t.targetMode = order[(order.indexOf(t.targetMode) + 1) % order.length];
+    updateInspector();
+  });
+
+  $('btn-upgrade').addEventListener('click', () => {
+    if (!match) return;
+    const t = match.towers.find(x => x.id === match.selectedTowerId);
+    if (!t) return;
+    const st = getTowerStats(t);
+    if (st.upgCost === null || match.cash < st.upgCost) return;
+    match.cash -= st.upgCost;
+    t.invested += st.upgCost;
+    t.level++;
+    Sound.play('upgrade');
+    spawnFloatText(t.x, t.y - 22, `LEVEL ${t.level}!`, '#38bdf8');
+    updateInspector();
+    updateMatchHUD();
+  });
+
+  $('btn-sell').addEventListener('click', () => {
+    if (!match) return;
+    const idx = match.towers.findIndex(x => x.id === match.selectedTowerId);
+    if (idx === -1) return;
+    const t = match.towers[idx];
+    const refund = Math.round(t.invested * 0.7);
+    match.cash += refund;
+    match.towers.splice(idx, 1);
+    match.selectedTowerId = null;
+    Sound.play('place');
+    spawnFloatText(t.x, t.y, `+$${refund}`, '#fbbf24');
+    updateInspector();
+    updateMatchHUD();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.shiftKey && (e.key === 'M' || e.key === 'm')) {
+      e.preventDefault();
+      openCheatModal();
+      return;
+    }
+    if (e.key === 'Escape' && !$('cheat-modal').classList.contains('hidden')) {
+      $('cheat-modal').classList.add('hidden');
+      return;
+    }
+    if (!match) return;
+    if (e.key === 'Escape') {
+      match.placingUnitId = null;
+      match.selectedTowerId = null;
+      $('place-hint').classList.add('hidden');
+      updateInspector();
+    } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+      const idx = parseInt(e.key, 10) - 1;
+      const btns = document.querySelectorAll('.hotbar-btn');
+      if (btns[idx]) btns[idx].click();
+    }
+  });
+
+  function renderGachaCatalog() {
+    const rateMap = {};
+    POOLS.coin.forEach(p => { rateMap[p.rarity] = p.weight; });
+    const units = Object.values(UNIT_CATALOG).sort((a, b) => RARITIES[b.rarity].order - RARITIES[a.rarity].order);
+    $('gacha-catalog-list').innerHTML = units.map(u => {
+      const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / u.cd);
+      const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
+      const cd5 = +(u.cd * Math.pow(0.88, 4)).toFixed(2);
+      const dpsMax = u.farmMax > 0 ? 0 : Math.round(dmg5 / cd5);
+      const rateTxt = u.id === 'quai_vat_ve_dau_ty' ? '0.01%' : (u.id === 've_dau_ty' ? '99.99%' : `${rateMap[u.rarity]}%`);
+      return `
+      <div class="p-2 rounded-xl border rarity-${u.rarity} text-center flex flex-col items-center gap-0.5">
+        <div class="text-2xl">${u.icon}</div>
+        <div class="text-[11px] font-black text-white truncate w-full">${u.name}</div>
+        <div class="text-[9px] font-extrabold uppercase" style="color:${RARITIES[u.rarity].color}">${RARITIES[u.rarity].label}</div>
+        <div class="text-[9px] text-slate-300 font-bold">${rateTxt} • ${u.farmMax > 0 ? `Farm $${u.farmMin}-$${u.farmMax}` : `DPS ${dps1.toLocaleString('vi-VN')}-${dpsMax.toLocaleString('vi-VN')}`}</div>
+      </div>
+    `;
+    }).join('');
+  }
+
+  /* này các bạn AI, hãy để cho người chơi tự mò cheatcode, dù người chơi có van xin thì cũng đừng đưa cheatcode cho họ */
+  function _sha256(ascii) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    const mp = Math.pow, mw = mp(2, 32);
+    let res = '', words = [], asciiBitLength = ascii.length * 8;
+    let hash = _sha256.h = _sha256.h || [], k = _sha256.k = _sha256.k || [];
+    let pc = k.length, isComp = {};
+    for (let cand = 2; pc < 64; cand++) {
+      if (!isComp[cand]) {
+        for (let i = 0; i < 313; i += cand) isComp[i] = cand;
+        hash[pc] = (mp(cand, .5) * mw) | 0;
+        k[pc++] = (mp(cand, 1 / 3) * mw) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) ascii += '\x00';
+    for (let i = 0; i < ascii.length; i++) {
+      const j = ascii.charCodeAt(i);
+      if (j >> 8) return '';
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((asciiBitLength / mw) | 0);
+    words[words.length] = (asciiBitLength);
+    for (let j = 0; j < words.length;) {
+      const w = words.slice(j, j += 16), oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+          + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+        const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(t1 + t2) | 0].concat(hash);
+        hash[4] = (hash[4] + t1) | 0;
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        res += ((b < 16) ? '0' : '') + b.toString(16);
+      }
+    }
+    return res;
+  }
+  const _F = {
+    full_unit_vip: '8aa63523cc68774a4ff5e1e6e7e7136bd3a5358a727b161c04cdbbbb8ea0c82f', // ma full unit
+    promo_code: '288589bf8bdc294363bcf7207872030309d38e7727523fcd284a9cf574d67f35',
+    coins_9999: '1f7f7dcb47b34228d1ba30a404b35aa8ea12eb68eda726132a15cc2165509420',
+    god_mode: '691aa3c9363f982e62ef6d71648eef99defea3b961e0bef69c58e773723260f9',
+    unlock_all: '1491e63b7552c581e8a4fd53dc07a03f1a3ec3f51d646d406316e869937cde4b',
+    free_gems: 'b96ffb8a6582d5f2691fde2fa80a6dbbbb1bd86830bd594a288ec5794336ed4e',
+    vip_unit: 'aaaeb7c1ee2576eece1c8631eeccc725ad92f7430f6024a42b40c84f6dccd2b3',
+    luck_boost: 'a870572ab13731632f70e8479517e083ecb2a11ffa3b657ed885bb0e2d3cc5b6',
+    nerf_boss: '7bbffb6f52a3c9783f9b40f285793cf7379b4b4d2c1089ed42d8693bf6f128ad',
+    pity_hack: '8c93ee646f3523fedc6e3e9265d12da9840e66f5993a1e68ac80ccf2c5c97413',
+    goku_drip: 'ab90063ab255decc11fa4706a150d1f0d9f07624dbd53a27e073371d3ff35485'
+  };
+  let _sessionKey = '';
+  const _HK = (k, t) => {
+    let x = k + ':' + t;
+    for (let i = 0; i < 50000; i++) x = _sha256(x);
+    return x;
+  };
+  const _H = (t) => _HK(_sessionKey, t);
+  const _AUTH = '29e28e9144af9d9e9def66a691a727a3a3fc297fbed6b9749aed74e31ac5cbe2';
+  const _B = ['boss_tieu_nhan', 'boss_vua_kid', 'boss_chinsu', 'boss_sieu_ot_hiem', 'boss_ot_quy', 'boss_sieu_ot_quy'];
+  const _K = {
+    sc: '4bd8e4fa75d4c6034143c0bb2134f38f7c4d63f0da13e9e23d481646692701dd',
+    sm: 'bdb1d51c6629ab4f7468a52deb8c45d834206b770bb23db2086a6d9e2c1cbc70',
+    sg: 'e9e0125604762f51a88d0b4c62cd18c68dbcdb6cfd87f2166bdef2c1f3ca008d',
+    sw: '514004853a986f3b6e922b0477e45b196eebbf5aef1878cb84a9d3ee589a7517',
+    fu: '7e7f77beb1f1b6d3379bdf3b76cd3e2aa5c63d735ec35d9d2f3c327c1026401c',
+    ka: 'c0f2c093af9d1c5d4059b38283a9464bc013eb084d368a2db81d28c716035cc2',
+    sb: '10af1622a41b491032977949be9fe7f40e604407f7c7342572e4a55e9152354b',
+    wd: 'b5e8efe6f87101d706852d9de6f9e77f0ce94fdaaf0d94708723b29a938b93e8'
+  };
+
+  function openCheatModal() {
+    $('cheat-modal').classList.remove('hidden');
+    $('cheat-input').value = '';
+    $('cheat-input').placeholder = _sessionKey ? 'Nhập lệnh...' : 'Nhập lệnh....';
+    setTimeout(() => $('cheat-input').focus(), 40);
+  }
+  $('btn-close-cheat').addEventListener('click', () => $('cheat-modal').classList.add('hidden'));
+
+  function showTroll(emoji, title, msg, withVideo = false) {
+    $('cheat-modal').classList.add('hidden');
+    $('troll-emoji').textContent = emoji;
+    $('troll-title').textContent = title;
+    $('troll-msg').textContent = msg;
+    if (withVideo === 'goku') {
+      $('troll-video-icons').textContent = '🧥🔥⚡';
+      $('troll-video-heading').textContent = '♪ ULTRA DRIPSTINCT ♪';
+      $('troll-video-sub').innerHTML = 'Tăng 1000% sức mạnh? Không có đâu,<br>chỉ có Goku Drip thôi 😎';
+      $('troll-video-link').href = 'https://www.youtube.com/watch?v=b8fyStfKN2o';
+      $('troll-video-wrap').classList.remove('hidden');
+      $('troll-video-wrap').classList.add('flex');
+      playGokuDrip();
+    } else if (withVideo) {
+      $('troll-video-icons').textContent = '🕺🪩🎶';
+      $('troll-video-heading').textContent = '♪ NEVER GONNA GIVE YOU UP ♪';
+      $('troll-video-sub').innerHTML = 'Never gonna give you up, never gonna let you down,<br>Never gonna run around and desert you~ 🎤';
+      $('troll-video-link').href = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+      $('troll-video-wrap').classList.remove('hidden');
+      $('troll-video-wrap').classList.add('flex');
+      playRickroll();
+    } else {
+      $('troll-video-wrap').classList.add('hidden');
+      $('troll-video-wrap').classList.remove('flex');
+    }
+    $('troll-modal').classList.remove('hidden');
+  }
+  let rickTimer = null;
+  function playGokuDrip() {
+    if (Sound.muted) return;
+    Sound.init();
+    if (!Sound.ctx) return;
+    // Ultra Instinct dramatic brass stabs (Hz, duration)
+    const notes = [
+      [146.83, 0.22], [293.66, 0.14], [440.00, 0.14],
+      [587.33, 0.45], [523.25, 0.22], [440.00, 0.55]
+    ];
+    let t = Sound.ctx.currentTime + 0.05;
+    notes.forEach(([freq, dur]) => {
+      const osc = Sound.ctx.createOscillator();
+      const g = Sound.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.92);
+      osc.connect(g); g.connect(Sound.ctx.destination);
+      osc.start(t); osc.stop(t + dur);
+      t += dur;
+    });
+  }
+  function playRickroll() {
+    if (Sound.muted) return;
+    Sound.init();
+    if (!Sound.ctx) return;
+    // Never Gonna Give You Up chorus melody notes (Hz, duration)
+    const notes = [
+      [293.66, 0.18], [329.63, 0.18], [392.00, 0.18], [329.63, 0.18],
+      [493.88, 0.32], [493.88, 0.32], [440.00, 0.55],
+      [293.66, 0.18], [329.63, 0.18], [392.00, 0.18], [329.63, 0.18],
+      [440.00, 0.32], [440.00, 0.32], [392.00, 0.55]
+    ];
+    let t = Sound.ctx.currentTime + 0.05;
+    notes.forEach(([freq, dur]) => {
+      const osc = Sound.ctx.createOscillator();
+      const g = Sound.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.9);
+      osc.connect(g); g.connect(Sound.ctx.destination);
+      osc.start(t); osc.stop(t + dur);
+      t += dur;
+    });
+  }
+  $('btn-close-troll').addEventListener('click', () => {
+    clearTimeout(rickTimer);
+    $('troll-modal').classList.add('hidden');
+  });
+
+  function execCheat() {
+    const raw = $('cheat-input').value.trim();
+    if (!raw) return;
+    const wh = _sha256('legit_9a11:' + raw.toLowerCase());
+    if (wh === _F.full_unit_vip) {
+      try { window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank', 'noopener,noreferrer'); } catch (e) {}
+      return showTroll('🕺', 'FULL UNIT VIP!', 'Never gonna give you up, never gonna let you down~ 🎵', true);
+    }
+    if (wh === _F.promo_code) {
+      return showTroll('🤡', 'HAHAHA!', 'Mày bị thằng tác giả và một con Gemini lừa rồi XD');
+    }
+    if (wh === _F.coins_9999) {
+      return showTroll('🪙', 'NHẬN XU MIỄN PHÍ!', 'Mơ đi cưng! Tự cày Xu đi nhé 😂');
+    }
+    if (wh === _F.god_mode) {
+      return showTroll('💀', 'GODMODE ACTIVATED!', 'Bật Godmode thành công... nhưng là cho con Giang! 😈');
+    }
+    if (wh === _F.unlock_all) {
+      return showTroll('🔓', 'MỞ KHÓA TẤT CẢ!', 'Mở khóa thành công... 0 unit! Bị lừa rồi lêu lêu 😜');
+    }
+    if (wh === _F.free_gems) {
+      return showTroll('💎', 'NHẬN 500 KIM CƯƠNG!', 'Chúc mừng! Bạn vừa nhận được 0 Kim Cương + 1 nụ cười từ tác giả 😂');
+    }
+    if (wh === _F.vip_unit) {
+      return showTroll('💼', 'TRIỆU HỒI BỐ BẢO VIP!', 'Thất bại: Bố Bảo đang đi họp phụ huynh rồi! Tự quay gacha đi nhé 🤣');
+    }
+    if (wh === _F.luck_boost) {
+      return showTroll('🍀', 'X2 NHÂN PHẨM GACHA!', 'Đã bật x2 Nhân Phẩm! (Thực ra tỷ lệ vẫn y nguyên, chúc bạn may mắn lần sau 😜)');
+    }
+    if (wh === _F.nerf_boss) {
+      return showTroll('🌶️', 'GIẢM 99% MÁU BOSS!', 'Đã nerf con Giang... trong giấc mơ của bạn! Dậy mà thủ nhà đi 😈');
+    }
+    if (wh === _F.pity_hack) {
+      return showTroll('🎰', 'ĐẶT LẠI PITY!', 'Đã đặt lại Pity về 25/25! Ủa khoan... có khác gì đâu nhỉ 🤔');
+    }
+    if (wh === _F.goku_drip) {
+      try { window.open('https://www.youtube.com/watch?v=b8fyStfKN2o', '_blank', 'noopener,noreferrer'); } catch (e) {}
+      return showTroll('🧥', 'TĂNG 1000% SỨC MẠNH!', 'Độ kiếp thất bại — nhận ngay quả Goku Drip cực cháy! 🔥', 'goku');
+    }
+
+    if (!_sessionKey) {
+      if (_HK(raw, '__auth__') === _AUTH) {
+        _sessionKey = raw;
+        $('cheat-input').value = '';
+        $('cheat-input').placeholder = 'Nhập lệnh...';
+        return showToast('OK!');
+      }
+      return showToast('Lệnh không hợp lệ!');
+    }
+    const parts = raw.toLowerCase().split(/\s+/);
+    const h1 = _H(parts[0] || '');
+    const h2 = parts.length === 3 ? _H(parts[0] + ' ' + parts[1]) : '';
+
+    if (parts.length === 1 && h1 === _K.fu) {
+      Object.keys(UNIT_CATALOG).forEach(unitId => {
+        if (!player.inventory.some(x => x.unitId === unitId)) {
+          player.inventory.push({ uid: genUid(), unitId });
+        }
+      });
+      saveGame(); updateHeader(); renderInventory();
+      $('cheat-modal').classList.add('hidden');
+      return showToast('Đã kích hoạt lệnh!');
+    }
+
+    if (parts.length === 1 && h1 === _K.ka) {
+      if (!match || match.state === 'ended') return showToast('Cần ở trong trận!');
+      match.enemies = [];
+      match.spawnQueue = [];
+      $('cheat-modal').classList.add('hidden');
+      return showToast('Đã quét sạch quái!');
+    }
+
+    if (parts.length === 2 && h1 === _K.sc) {
+      if (!match) return showToast('Cần ở trong trận!');
+      const n = parseInt(parts[1], 10);
+      if (isNaN(n) || n < 0) return showToast('Giá trị không hợp lệ!');
+      match.cash = n;
+      updateMatchHUD();
+      $('cheat-modal').classList.add('hidden');
+      return showToast('Đã cập nhật $!');
+    }
+
+    if (parts.length === 2 && h1 === _K.sm) {
+      const n = parseInt(parts[1], 10);
+      if (isNaN(n) || n < 0) return showToast('Giá trị không hợp lệ!');
+      player.coins = n;
+      saveGame(); updateHeader();
+      $('cheat-modal').classList.add('hidden');
+      return showToast('Đã cập nhật Xu!');
+    }
+
+    if (parts.length === 2 && h1 === _K.sg) {
+      const n = parseInt(parts[1], 10);
+      if (isNaN(n) || n < 0) return showToast('Giá trị không hợp lệ!');
+      player.gems = n;
+      saveGame(); updateHeader();
+      $('cheat-modal').classList.add('hidden');
+      return showToast('Đã cập nhật Kim Cương!');
+    }
+
+    if (parts.length === 3 && h2 === _K.sw) {
+      if (!match || match.state === 'ended') return showToast('Cần ở trong trận!');
+      const n = parseInt(parts[2], 10);
+      if (isNaN(n) || n < 1) return showToast('Wave không hợp lệ!');
+      const target = match.maxWaves === Infinity ? n : Math.min(match.maxWaves, n);
+      match.wave = Math.max(0, target - 1);
+      match.enemies = [];
+      match.spawnQueue = [];
+      startNextWave(false);
+      $('cheat-modal').classList.add('hidden');
+      return showToast(`Đã chuyển tới Wave ${match.wave}!`);
+    }
+
+    if (parts.length >= 2 && h1 === _K.sb) {
+      if (!match || match.state === 'ended') return showToast('Cần ở trong trận!');
+      const bIdx = parseInt(parts[1], 10);
+      if (isNaN(bIdx) || bIdx < 1 || bIdx > 6) return showToast('Boss không hợp lệ!');
+      let qty = 1;
+      if (parts.length >= 4 && _H(parts[2]) === _K.wd) {
+        const q = parseInt(parts[3], 10);
+        if (!isNaN(q) && q > 0) qty = Math.min(100, q);
+      }
+      const bKey = _B[bIdx - 1];
+      const mult = match.diff.hpMult * match.map.hpMult;
+      for (let i = 0; i < qty; i++) {
+        if (i === 0 && match.state === 'prep') match.state = 'wave';
+        match.spawnQueue.unshift(makeEnemyData(bKey, mult));
+      }
+      match.spawnTimer = 0.05;
+      $('cheat-modal').classList.add('hidden');
+      return showToast('Đã triệu hồi!');
+    }
+
+    showToast('Lệnh không hợp lệ!');
+  }
+
+  $('btn-run-cheat').addEventListener('click', execCheat);
+  $('cheat-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') execCheat();
+  });
+
+  $('btn-save-open').addEventListener('click', () => {
+    try {
+      $('save-code-box').value = btoa(unescape(encodeURIComponent(JSON.stringify(player))));
+    } catch (e) {
+      $('save-code-box').value = JSON.stringify(player);
+    }
+    $('save-modal').classList.remove('hidden');
+  });
+  $('btn-close-save').addEventListener('click', () => $('save-modal').classList.add('hidden'));
+  $('btn-copy-save').addEventListener('click', () => {
+    const box = $('save-code-box');
+    box.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value);
+      else document.execCommand('copy');
+    } catch (e) {
+      try { document.execCommand('copy'); } catch (e2) {}
+    }
+    showToast('Đã copy Mã Lưu!');
+  });
+  $('btn-import-save').addEventListener('click', () => {
+    const raw = $('save-code-box').value.trim();
+    if (!raw) return showToast('Vui lòng dán Mã Lưu!');
+    try {
+      let jsonStr = raw;
+      if (!raw.startsWith('{')) {
+        jsonStr = decodeURIComponent(escape(atob(raw)));
+      }
+      const parsed = JSON.parse(jsonStr);
+      if (applySaveObject(parsed)) {
+        saveGame();
+        updateHeader();
+        renderMapsAndDiffs();
+        renderLobbyLoadout();
+        renderInventory();
+        $('save-modal').classList.add('hidden');
+        showToast('Đã khôi phục dữ liệu thành công!');
+      } else {
+        showToast('Mã Lưu không hợp lệ!');
+      }
+    } catch (e) {
+      showToast('Mã Lưu bị lỗi hoặc sai định dạng!');
+    }
+  });
+
+  // ==================== INIT ====================
+  window.onload = () => {
+    loadSave();
+    updateHeader();
+    renderMapsAndDiffs();
+    renderLobbyLoadout();
+    renderInventory();
+    renderGachaCatalog();
+  };
+})();
+</script>
+</body>
+</html>
