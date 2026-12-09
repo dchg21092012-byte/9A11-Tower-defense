@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>9A11 Tower Defense</title>
-    <link rel="icon" type="image/png" href="tochuc-ccpbotron.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -745,7 +744,7 @@
       color: '#22c55e', projColor: '#4ade80', desc: 'Tấn công nhanh và làm chậm Giang 25%.'
     },
     kim: {
-      id: 'kim', name: 'Kim', rarity: 'rare', icon: '👧',
+      id: 'kim', name: 'Kim', rarity: 'rare', icon: '👨',
       cost: 320, dmg: 75, range: 124, cd: 0.9, aoe: 75, slow: 0, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
       color: '#3b82f6', projColor: '#60a5fa', desc: 'Đánh lan (AOE) cực hiệu quả khi Giang đi theo bầy.'
     },
@@ -3310,31 +3309,37 @@
     if (player.redeemedCodes.includes(code)) return showToast('Bạn đã sử dụng mã code này rồi!');
 
     const ref = marketDb.ref('admin/giftcodes/' + code);
-    let claimedData = null;
-    let failReason = '';
-    ref.transaction((cur) => {
-      if (!cur) { failReason = 'Mã code không tồn tại!'; return; }
-      if (cur.expiresAt && Date.now() > cur.expiresAt) { failReason = 'Mã code đã hết hạn!'; return; }
-      const used = Number(cur.usedCount || 0);
+    ref.once('value').then((snap) => {
+      const cur = snap.val();
+      if (!cur) return showToast('Mã code không tồn tại!');
+      if (cur.expiresAt && Date.now() > cur.expiresAt) return showToast('Mã code đã hết hạn!');
       const maxU = Number(cur.maxUses || 0);
-      if (maxU > 0 && used >= maxU) { failReason = 'Mã code đã hết lượt sử dụng!'; return; }
-      claimedData = { ...cur };
-      return { ...cur, usedCount: used + 1 };
-    }, (err, committed) => {
-      if (err || !committed || !claimedData) return showToast(failReason || 'Không thể nhận code!');
-      player.redeemedCodes.push(code);
-      const got = [];
-      if (claimedData.coins > 0) { player.coins += Number(claimedData.coins); got.push(`+${Number(claimedData.coins).toLocaleString('vi-VN')} 🪙`); }
-      if (claimedData.gems > 0) { player.gems += Number(claimedData.gems); got.push(`+${Number(claimedData.gems).toLocaleString('vi-VN')} 💎`); }
-      if (claimedData.unitId && UNIT_CATALOG[claimedData.unitId]) {
-        player.inventory.push({ uid: genUid(), unitId: claimedData.unitId });
-        got.push(`${UNIT_CATALOG[claimedData.unitId].icon} ${UNIT_CATALOG[claimedData.unitId].name}`);
-      }
-      saveGame(); updateHeader(); renderInventory();
-      $('giftcode-modal').classList.add('hidden');
-      if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
-      showToast(`🎁 Nhận code ${code} thành công: ${got.join(', ') || 'OK!'}`);
-    });
+      if (maxU > 0 && Number(cur.usedCount || 0) >= maxU) return showToast('Mã code đã hết lượt sử dụng!');
+
+      let limitHit = false;
+      ref.child('usedCount').transaction((curUsed) => {
+        const u = Number(curUsed || 0);
+        if (maxU > 0 && curUsed !== null && u >= maxU) {
+          limitHit = true;
+          return;
+        }
+        return u + 1;
+      }, (err, committed) => {
+        if (err || !committed) return showToast(limitHit ? 'Mã code đã hết lượt sử dụng!' : 'Không thể nhận code (kiểm tra kết nối/Rules)!');
+        player.redeemedCodes.push(code);
+        const got = [];
+        if (cur.coins > 0) { player.coins += Number(cur.coins); got.push(`+${Number(cur.coins).toLocaleString('vi-VN')} 🪙`); }
+        if (cur.gems > 0) { player.gems += Number(cur.gems); got.push(`+${Number(cur.gems).toLocaleString('vi-VN')} 💎`); }
+        if (cur.unitId && UNIT_CATALOG[cur.unitId]) {
+          player.inventory.push({ uid: genUid(), unitId: cur.unitId });
+          got.push(`${UNIT_CATALOG[cur.unitId].icon} ${UNIT_CATALOG[cur.unitId].name}`);
+        }
+        saveGame(); updateHeader(); renderInventory();
+        $('giftcode-modal').classList.add('hidden');
+        if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+        showToast(`🎁 Nhận code ${code} thành công: ${got.join(', ') || 'OK!'}`);
+      });
+    }).catch(() => showToast('Lỗi kết nối Firebase khi kiểm tra code!'));
   });
 
   // ==================== INIT ====================
