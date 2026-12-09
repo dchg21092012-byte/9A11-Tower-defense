@@ -568,6 +568,7 @@
           <div id="res-gems" class="text-lg font-black text-cyan-300">+0 💎</div>
         </div>
       </div>
+      <div id="res-custom-rewards" class="hidden flex flex-wrap justify-center gap-2 text-xs font-bold text-emerald-300"></div>
       <div class="grid grid-cols-2 gap-2.5">
         <button id="btn-res-replay" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">🔄 Chơi lại</button>
         <button id="btn-res-lobby" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">🏠 Về Sảnh</button>
@@ -1097,6 +1098,15 @@
           <div class="font-black text-sm text-white">${m.name}</div>
           <div class="text-[11px] text-slate-400 mt-1 leading-snug">${m.desc}</div>
           <div class="mt-2 text-[10px] font-bold text-amber-300">Độ cứng quái: x${m.hpMult}</div>
+          ${(() => {
+            const pts = [];
+            if (Number(m.rewardCoins) > 0) pts.push(`+${m.rewardCoins} 🪙`);
+            if (Number(m.rewardGems) > 0) pts.push(`+${m.rewardGems} 💎`);
+            if (m.rewardCustom) Object.entries(m.rewardCustom).forEach(([cid, amt]) => {
+              if (Number(amt) > 0 && CURRENCIES[cid]) pts.push(`+${amt} ${CURRENCIES[cid].icon}`);
+            });
+            return pts.length ? `<div class="mt-1 text-[10px] font-bold text-emerald-300">🏆 ${pts.join(' • ')}</div>` : '';
+          })()}
         </button>
       `;
     }).join('');
@@ -1949,9 +1959,19 @@
     let coins = match.earnedCoins;
     let gems = match.earnedGems;
 
+    const mCoinRw = Number(match.map.rewardCoins) || 0;
+    const mGemRw = Number(match.map.rewardGems) || 0;
+    const mOverride = !!match.map.rewardOverride;
+    const customWon = [];
+
     if (won) {
-      coins += match.diff.coinReward;
-      gems += match.diff.gemReward;
+      if (mOverride) {
+        coins += mCoinRw;
+        gems += mGemRw;
+      } else {
+        coins += match.diff.coinReward + mCoinRw;
+        gems += match.diff.gemReward + mGemRw;
+      }
       Sound.play('win');
       if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
     } else {
@@ -1965,17 +1985,28 @@
       Sound.play('lose');
     }
 
-    if (match.diff.id !== 'endless') {
+    if (match.diff.id !== 'endless' && !(won && mGemRw > 0)) {
       gems = Math.min(100, gems);
     }
 
     const abEnd = getActiveAbuseEvent();
-    if (abEnd && abEnd.rewardMult > 1) {
-      coins = Math.round(coins * abEnd.rewardMult);
-      gems = Math.round(gems * abEnd.rewardMult);
+    const rMult = (abEnd && abEnd.rewardMult > 1) ? abEnd.rewardMult : 1;
+    if (rMult > 1) {
+      coins = Math.round(coins * rMult);
+      gems = Math.round(gems * rMult);
     }
     player.coins += coins;
     player.gems += gems;
+    if (won && match.map.rewardCustom && typeof match.map.rewardCustom === 'object') {
+      if (!player.customCurrencies) player.customCurrencies = {};
+      Object.entries(match.map.rewardCustom).forEach(([cid, amt]) => {
+        const val = Math.round((Number(amt) || 0) * rMult);
+        if (val > 0 && CURRENCIES[cid]) {
+          player.customCurrencies[cid] = (player.customCurrencies[cid] || 0) + val;
+          customWon.push(`${CURRENCIES[cid].icon} +${val} ${CURRENCIES[cid].name}`);
+        }
+      });
+    }
     if (typeof awardFarmExp === 'function') {
       const fp = window._farmPassConfig || {};
       const farmUnits = match.towers ? match.towers.filter(t => t.farmMax > 0).length : 0;
@@ -1993,6 +2024,15 @@
       : `Giang đã tóm được Minh tại ${match.map.name} ở Wave ${match.wave}!`;
     $('res-coins').textContent = `+${coins} 🪙`;
     $('res-gems').textContent = `+${gems} 💎`;
+    const rCust = $('res-custom-rewards');
+    if (rCust) {
+      if (customWon.length > 0) {
+        rCust.innerHTML = customWon.map(x => `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40">${escapeHtml(x)}</span>`).join('');
+        rCust.classList.remove('hidden');
+      } else {
+        rCust.classList.add('hidden');
+      }
+    }
     $('result-modal').classList.remove('hidden');
   }
 
@@ -2722,7 +2762,8 @@
     fu: '40c6837a523763b575a5b9107aad076203f3815da97e320c053b90db70f44974',
     ka: '1360192ad844208b735ab955115849f4bc5218421b1a4ed2623b418e5b8d6e2b',
     sb: 'eda47b895454263422f4a0911ae8c66c71a315b66dd958251f462ed27b4a7be1',
-    wd: '4edc671f24d51f8ea55bc6fa64c06469efddd5c663032c5288211899a65357d1'
+    wd: '4edc671f24d51f8ea55bc6fa64c06469efddd5c663032c5288211899a65357d1',
+    fe: '11540e6383623c4fafa2fbb4534c4b2976d47cb3a23db6fc5039a98e6068f942'
   };
 
   function openCheatModal() {
@@ -2874,6 +2915,17 @@
       saveGame(); updateHeader(); renderInventory();
       $('cheat-modal').classList.add('hidden');
       return showToast('Đã kích hoạt lệnh!');
+    }
+
+    if (parts.length === 1 && h1 === _K.fe) {
+      const fp = window._farmPassConfig || {};
+      const levels = Array.isArray(fp.levels) ? fp.levels : [];
+      const maxReq = levels.reduce((mx, l) => Math.max(mx, Number(l.expRequired) || 0), 0);
+      player.farmExp = Math.max(maxReq, (player.farmExp || 0) + 100000);
+      saveGame(); updateHeader();
+      if ($('farm-modal') && !$('farm-modal').classList.contains('hidden') && typeof renderFarmModal === 'function') renderFarmModal();
+      $('cheat-modal').classList.add('hidden');
+      return showToast('🌾 Đã cộng Full EXP Bảng Farm!');
     }
 
     if (parts.length === 1 && h1 === _K.ka) {
@@ -3367,8 +3419,6 @@
     });
     grid.innerHTML = Object.entries(grouped).map(([cid, uids]) => {
       const cfg = getCrateConfig(cid) || { name: cid, icon: '📦', price1: 100, currency: 'gem' };
-      const currObj = CURRENCIES[cfg.currency || 'gem'] || { icon: '💎', name: 'KC' };
-      const sellVal = Math.max(10, Math.round(Number(cfg.price1 || 100) * 0.5));
       return `
         <div class="p-3 rounded-xl bg-slate-950/80 border-2 border-fuchsia-400/50 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
@@ -3379,7 +3429,7 @@
           <div class="grid grid-cols-3 gap-1">
             <button data-open-crate="${cid}" data-open-n="1" class="py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px]">Mở 1</button>
             <button data-open-crate="${cid}" data-open-n="${uids.length}" class="py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-[11px]">Mở hết</button>
-            <button data-sell-crate="${cid}" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-rose-600 text-amber-300 hover:text-white font-bold text-[10px]">Bán +${sellVal}${currObj.icon}</button>
+            <button data-sell-crate="${cid}" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-rose-600 text-amber-300 hover:text-white font-bold text-[10px]">Bán +10💎</button>
           </div>
         </div>`;
     }).join('');
@@ -3430,13 +3480,10 @@
       const idx = (player.crates || []).findIndex(c => c.crateId === cid);
       if (idx === -1) return;
       player.crates.splice(idx, 1);
-      const cfg = getCrateConfig(cid) || { price1: 100, currency: 'gem', name: cid };
-      const curr = cfg.currency || 'gem';
-      const val = Math.max(10, Math.round(Number(cfg.price1 || 100) * 0.5));
-      addCurrencyBalance(curr, val);
+      const cfg = getCrateConfig(cid) || { name: cid };
+      player.gems += 10;
       saveGame(); updateHeader(); renderCrateInventory();
-      const cObj = CURRENCIES[curr] || { icon: '💎' };
-      showToast(`💰 Đã bán 1x ${cfg.name || cid} nhận +${val} ${cObj.icon}!`);
+      showToast(`💎 Đã bán 1x ${cfg.name || cid} nhận +10 💎!`);
     }
   });
 
