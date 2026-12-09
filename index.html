@@ -1157,22 +1157,32 @@
   }
 
   function renderInventory() {
+    const getRar = (r) => RARITIES[r] || { label: r || '?', order: 0, color: '#94a3b8', sellCoins: 10 };
     const eqHtml = [];
     for (let i = 0; i < 5; i++) {
       const uid = player.equipped[i];
       const item = player.inventory.find(x => x.uid === uid);
       if (item) {
         const u = UNIT_CATALOG[item.unitId];
-        eqHtml.push(`
-          <button data-unequip="${uid}" class="p-2.5 rounded-xl border-2 rarity-${u.rarity} text-left hover:scale-[1.02] transition">
-            <div class="flex items-center justify-between">
-              <span class="text-2xl">${u.icon}</span>
-              <span class="text-[10px] font-black bg-slate-950/70 px-1.5 py-0.5 rounded text-rose-300">Gỡ</span>
-            </div>
-            <div class="text-xs font-extrabold text-white truncate mt-1">${u.name}</div>
-            <div class="text-[10px] text-slate-300">${RARITIES[u.rarity].label}</div>
-          </button>
-        `);
+        if (!u) {
+          eqHtml.push(`
+            <button data-unequip="${uid}" class="p-2.5 rounded-xl border-2 border-slate-700 bg-slate-900/70 text-left hover:scale-[1.02] transition">
+              <div class="flex items-center justify-between"><span class="text-2xl">❓</span><span class="text-[10px] font-black bg-slate-950/70 px-1.5 py-0.5 rounded text-rose-300">Gỡ</span></div>
+              <div class="text-xs font-extrabold text-slate-300 truncate mt-1">${escapeHtml(item.unitId)}</div>
+              <div class="text-[10px] text-slate-500">Đang tải...</div>
+            </button>`);
+        } else {
+          eqHtml.push(`
+            <button data-unequip="${uid}" class="p-2.5 rounded-xl border-2 rarity-${u.rarity} text-left hover:scale-[1.02] transition">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${u.icon}</span>
+                <span class="text-[10px] font-black bg-slate-950/70 px-1.5 py-0.5 rounded text-rose-300">Gỡ</span>
+              </div>
+              <div class="text-xs font-extrabold text-white truncate mt-1">${u.name}</div>
+              <div class="text-[10px] text-slate-300">${getRar(u.rarity).label}</div>
+            </button>
+          `);
+        }
       } else {
         eqHtml.push(`<div class="p-2.5 rounded-xl border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 font-bold">Trống</div>`);
       }
@@ -1183,14 +1193,31 @@
     const sorted = [...player.inventory].sort((a, b) => {
       const ua = UNIT_CATALOG[a.unitId];
       const ub = UNIT_CATALOG[b.unitId];
-      return RARITIES[ub.rarity].order - RARITIES[ua.rarity].order || ub.cost - ua.cost;
-    }).filter(it => filter === 'all' || UNIT_CATALOG[it.unitId].rarity === filter);
+      const oa = ua ? getRar(ua.rarity).order : -1;
+      const ob = ub ? getRar(ub.rarity).order : -1;
+      return ob - oa || ((ub ? ub.cost : 0) - (ua ? ua.cost : 0));
+    }).filter(it => {
+      const u = UNIT_CATALOG[it.unitId];
+      if (!u) return filter === 'all';
+      return filter === 'all' || u.rarity === filter;
+    });
 
     $('inv-grid').innerHTML = sorted.map(it => {
       const u = UNIT_CATALOG[it.unitId];
-      if (!u) return '';
+      if (!u) {
+        return `
+          <div class="p-2.5 rounded-xl border-2 border-slate-700 bg-slate-950/60 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-2xl">❓</div>
+              <div class="text-xs font-black text-slate-300 mt-1 truncate">${escapeHtml(it.unitId)}</div>
+              <div class="text-[10px] text-slate-500">Đang đồng bộ hoặc đã xóa</div>
+            </div>
+            <button data-sellunit="${it.uid}" class="py-1 rounded-lg bg-slate-900 hover:bg-rose-900 text-amber-300 text-[11px] font-bold">Bán +10🪙</button>
+          </div>`;
+      }
       const isEq = player.equipped.includes(it.uid);
-      const sellVal = RARITIES[u.rarity].sellCoins;
+      const rarObj = getRar(u.rarity);
+      const sellVal = rarObj.sellCoins;
       const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / u.cd);
       const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
       const cd5 = +(u.cd * Math.pow(0.88, 4)).toFixed(2);
@@ -1205,7 +1232,7 @@
           <div>
             <div class="flex items-center justify-between">
               <span class="text-2xl">${u.icon}</span>
-              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/60 text-slate-200">${RARITIES[u.rarity].label}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/60 text-slate-200">${rarObj.label}</span>
             </div>
             <div class="text-xs font-black text-white mt-1 truncate" title="${u.name}">${u.name}</div>
             <div class="text-[10px] text-slate-300 mt-0.5">Đặt: $${u.cost} • ${u.farmMax > 0 ? `Farm/w` : `DPS: <b class="text-rose-300">${dps1.toLocaleString('vi-VN')}-${dpsMax.toLocaleString('vi-VN')}</b>`}</div>
@@ -3681,10 +3708,10 @@
     let latestCustomMaps = {}, latestDeletedMaps = {};
     let latestCustomEnemies = {}, latestDeletedEnemies = {};
 
-    marketDb.ref('admin/customUnits').on('value', s => { latestCustomUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); });
-    marketDb.ref('admin/deletedUnits').on('value', s => { latestDeletedUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); });
-    marketDb.ref('admin/customRarities').on('value', s => { latestCustomRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); });
-    marketDb.ref('admin/deletedRarities').on('value', s => { latestDeletedRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); });
+    marketDb.ref('admin/customUnits').on('value', s => { latestCustomUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); renderInventory(); renderLobbyLoadout(); });
+    marketDb.ref('admin/deletedUnits').on('value', s => { latestDeletedUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); renderInventory(); renderLobbyLoadout(); });
+    marketDb.ref('admin/customRarities').on('value', s => { latestCustomRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); renderInventory(); renderGachaCatalog(); });
+    marketDb.ref('admin/deletedRarities').on('value', s => { latestDeletedRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); renderInventory(); renderGachaCatalog(); });
     marketDb.ref('admin/customCurrencies').on('value', s => { latestCustomCurr = s.val() || {}; rebuildCurrencies(latestCustomCurr, latestDeletedCurr); });
     marketDb.ref('admin/deletedCurrencies').on('value', s => { latestDeletedCurr = s.val() || {}; rebuildCurrencies(latestCustomCurr, latestDeletedCurr); });
     marketDb.ref('admin/customMaps').on('value', s => { latestCustomMaps = s.val() || {}; rebuildMaps(latestCustomMaps, latestDeletedMaps); });
@@ -3776,13 +3803,13 @@
   // ==================== INIT ====================
   window.onload = () => {
     loadSave();
-    updateHeader();
-    renderMapsAndDiffs();
-    renderLobbyLoadout();
-    renderInventory();
-    renderGachaCatalog();
-    renderCrateInventory();
-    initFirebaseMarket();
+    try { updateHeader(); } catch (e) { console.error(e); }
+    try { renderMapsAndDiffs(); } catch (e) { console.error(e); }
+    try { renderLobbyLoadout(); } catch (e) { console.error(e); }
+    try { renderInventory(); } catch (e) { console.error(e); }
+    try { renderGachaCatalog(); } catch (e) { console.error(e); }
+    try { renderCrateInventory(); } catch (e) { console.error(e); }
+    try { initFirebaseMarket(); } catch (e) { console.error(e); }
   };
 })();
 </script>
