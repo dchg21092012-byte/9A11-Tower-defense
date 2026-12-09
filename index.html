@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>9A11 Tower Defense</title>
-  <link rel="icon" type="image/png" href="tochuc-ccpbotron.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -119,6 +120,9 @@
       </button>
       <button data-tab="units" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition text-slate-300 hover:bg-slate-800">
         🎒 Đơn Vị (<span id="tab-unit-count">0</span>)
+      </button>
+      <button data-tab="market" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition text-slate-300 hover:bg-slate-800">
+        🛒 Chợ Online
       </button>
     </nav>
 
@@ -310,6 +314,81 @@
           </select>
         </div>
         <div id="inv-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 max-h-[420px] overflow-y-auto scrollbar-thin pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ONLINE MARKET -->
+    <section id="tab-market" class="hidden flex-col gap-4">
+      <div id="market-setup-banner" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 text-xs text-amber-200 space-y-1.5">
+        <div class="font-black text-sm text-amber-300">⚙️ Chợ Online chưa kết nối Firebase</div>
+        <p>Để người chơi trên GitHub Pages / Google Sites mua bán Unit bằng Kim Cương với nhau theo thời gian thực, bạn chỉ cần tạo một <b>Firebase Realtime Database</b> miễn phí rồi dán thông tin vào biến <code>FIREBASE_CONFIG</code> trong file <code>index.html</code>.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Sell & My Listings -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">Hồ Sơ Giao Dịch</h3>
+              <span id="market-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Chưa kết nối</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="market-player-name" type="text" maxlength="20" placeholder="Tên người chơi..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-cyan-400" />
+              <button id="btn-save-market-name" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 transition">Lưu tên</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">📤 Đăng Bán Unit</h3>
+            <div class="space-y-2">
+              <select id="market-sell-unit" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-200"></select>
+              <div class="flex items-center gap-2">
+                <span class="text-sm">💎</span>
+                <input id="market-sell-price" type="number" min="10" step="1" placeholder="Giá bán (tối thiểu 10 💎)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-400" />
+              </div>
+              <button id="btn-market-list" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-black text-xs transition">
+                📤 Treo Bán Lên Chợ
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">Không thể bán unit khởi đầu (Lâm) hoặc unit đang trang bị trong đội hình.</p>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">🏷️ Đang Treo Bán</h3>
+              <span id="market-my-count" class="text-xs font-bold text-slate-400">0 món</span>
+            </div>
+            <div id="market-my-listings" class="space-y-2 max-h-56 overflow-y-auto scrollbar-thin pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Right: Global Market Listings -->
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">🛒 Gian Hàng Người Chơi (<span id="market-total-count">0</span>)</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="market-search" type="text" placeholder="Tìm tên unit..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 w-36 focus:outline-none focus:border-cyan-400" />
+              <select id="market-filter-rarity" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200">
+                <option value="all">Tất cả bậc</option>
+                <option value="exclusive">Exclusive</option>
+                <option value="super_secret">Super Secret</option>
+                <option value="secret">Secret</option>
+                <option value="godly">Godly</option>
+                <option value="mythic">Mythic</option>
+                <option value="legendary">Legendary</option>
+                <option value="rare">Rare</option>
+                <option value="uncommon">Uncommon</option>
+                <option value="common">Common</option>
+              </select>
+              <select id="market-sort" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200">
+                <option value="newest">Mới nhất</option>
+                <option value="price_asc">Giá thấp → cao</option>
+                <option value="price_desc">Giá cao → thấp</option>
+              </select>
+            </div>
+          </div>
+          <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[520px] overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -802,6 +881,19 @@
   ];
 
   // ==================== PLAYER STATE (LOCALSTORAGE) ====================
+  // ==================== FIREBASE MARKET CONFIG ====================
+  // Dán cấu hình Firebase Web App của bạn vào đây để bật Chợ Online (Realtime Database)
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyC-PPa2mYBu6m_UtkmoqNWSMrl2A5h7ijM",
+    authDomain: "a11-td-market.firebaseapp.com",
+    databaseURL: "https://a11-td-market-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "a11-td-market",
+    storageBucket: "a11-td-market.firebasestorage.app",
+    messagingSenderId: "35923776240",
+    appId: "1:35923776240:web:41c645f17060f5f809a835",
+    measurementId: "G-LRYGR7NEVE"
+  };
+
   const SAVE_KEY = '9a11_td_rebirth_v1';
   const OLD_WIPE_KEYS = ['9a11_td_persistent_data', '9a11_td_save_v2', '9a11_td_save_v1'];
   let player = {
@@ -813,7 +905,9 @@
     ],
     equipped: ['u1'],
     selectedMap: 'classroom',
-    selectedDiff: 'easy'
+    selectedDiff: 'easy',
+    sellerId: '',
+    playerName: 'Chiến Binh 9A11'
   };
 
   function wipeLegacySaves() {
@@ -2034,11 +2128,12 @@
         const isAct = b.dataset.tab === tab;
         b.className = `lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition ${isAct ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`;
       });
-      ['play', 'gacha', 'units'].forEach(t => {
+      ['play', 'gacha', 'units', 'market'].forEach(t => {
         const el = $('tab-' + t);
         if (t === tab) { el.classList.remove('hidden'); if (t !== 'play') el.classList.add('flex'); }
         else { el.classList.add('hidden'); el.classList.remove('flex'); }
       });
+      if (tab === 'market') { renderMarket(); claimMarketPayouts(); }
     });
   });
 
@@ -2697,6 +2792,259 @@
     }
   });
 
+  // ==================== ONLINE MARKET (FIREBASE) ====================
+  let marketDb = null;
+  let marketListings = {};
+
+  function ensureSellerIdentity() {
+    let changed = false;
+    if (!player.sellerId) {
+      player.sellerId = 's_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      changed = true;
+    }
+    if (!player.playerName) {
+      player.playerName = 'Chiến Binh 9A11';
+      changed = true;
+    }
+    if (changed) saveGame();
+    if ($('market-player-name')) $('market-player-name').value = player.playerName;
+  }
+
+  function initFirebaseMarket() {
+    ensureSellerIdentity();
+    const hasCfg = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL && typeof firebase !== 'undefined');
+    if (!hasCfg) {
+      $('market-setup-banner').classList.remove('hidden');
+      $('market-status-badge').textContent = 'Chưa cấu hình';
+      $('market-status-badge').className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+      renderMarket();
+      return;
+    }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      marketDb = firebase.database();
+      $('market-setup-banner').classList.add('hidden');
+      $('market-status-badge').textContent = '🟢 Online';
+      $('market-status-badge').className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+
+      marketDb.ref('market/listings').on('value', (snap) => {
+        marketListings = snap.val() || {};
+        renderMarket();
+      });
+      claimMarketPayouts();
+    } catch (err) {
+      $('market-setup-banner').classList.remove('hidden');
+      $('market-status-badge').textContent = 'Lỗi kết nối';
+      $('market-status-badge').className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+    }
+  }
+
+  function claimMarketPayouts() {
+    if (!marketDb || !player.sellerId) return;
+    const payRef = marketDb.ref('market/payouts/' + player.sellerId);
+    payRef.once('value').then((snap) => {
+      const val = snap.val();
+      if (!val) return;
+      let totalGems = 0;
+      const names = [];
+      Object.entries(val).forEach(([txId, item]) => {
+        if (item && item.gems > 0) {
+          totalGems += Number(item.gems);
+          if (item.unitName) names.push(item.unitName);
+          marketDb.ref('market/payouts/' + player.sellerId + '/' + txId).remove();
+        }
+      });
+      if (totalGems > 0) {
+        player.gems += totalGems;
+        saveGame();
+        updateHeader();
+        showToast(`🎉 Bán ${names.join(', ')} thành công! Nhận +${totalGems.toLocaleString('vi-VN')} 💎`);
+      }
+    }).catch(() => {});
+  }
+
+  function renderMarketSellOptions() {
+    const sel = $('market-sell-unit');
+    if (!sel) return;
+    const sellable = player.inventory.filter(it => it.uid !== 'u1' && !player.equipped.includes(it.uid) && UNIT_CATALOG[it.unitId]);
+    if (sellable.length === 0) {
+      sel.innerHTML = '<option value="">Không có unit trống để bán (gỡ khỏi đội hình trước)</option>';
+    } else {
+      sel.innerHTML = sellable.map(it => {
+        const u = UNIT_CATALOG[it.unitId];
+        return `<option value="${it.uid}">${u.icon} ${u.name} (${RARITIES[u.rarity].label})</option>`;
+      }).join('');
+    }
+  }
+
+  function renderMarket() {
+    renderMarketSellOptions();
+    const all = Object.entries(marketListings)
+      .map(([id, item]) => ({ id, ...item }))
+      .filter(it => it && UNIT_CATALOG[it.unitId] && it.price >= 10);
+
+    const mine = all.filter(it => it.sellerId === player.sellerId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $('market-my-count').textContent = `${mine.length} món`;
+    $('market-my-listings').innerHTML = mine.length === 0
+      ? '<div class="text-xs text-slate-500 text-center py-3">Bạn chưa treo bán unit nào.</div>'
+      : mine.map(it => {
+          const u = UNIT_CATALOG[it.unitId];
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border rarity-${u.rarity}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl">${u.icon}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-white truncate">${u.name}</div>
+                  <div class="text-[10px] font-bold text-cyan-300">💎 ${Number(it.price).toLocaleString('vi-VN')}</div>
+                </div>
+              </div>
+              <button data-cancel-listing="${it.id}" class="px-2.5 py-1 rounded-lg bg-rose-500/80 hover:bg-rose-400 text-white text-[11px] font-bold transition">Thu hồi</button>
+            </div>`;
+        }).join('');
+
+    const q = ($('market-search').value || '').trim().toLowerCase();
+    const rarFilter = $('market-filter-rarity').value;
+    const sortBy = $('market-sort').value;
+
+    let filtered = all.filter(it => {
+      const u = UNIT_CATALOG[it.unitId];
+      if (rarFilter !== 'all' && u.rarity !== rarFilter) return false;
+      if (q && !u.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (sortBy === 'price_asc') filtered.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price_desc') filtered.sort((a, b) => b.price - a.price);
+    else filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    $('market-total-count').textContent = filtered.length;
+    if (filtered.length === 0) {
+      $('market-grid').innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-10">${marketDb ? 'Chưa có unit nào đang được rao bán.' : 'Kết nối Firebase để xem gian hàng từ mọi người chơi.'}</div>`;
+      return;
+    }
+
+    $('market-grid').innerHTML = filtered.map(it => {
+      const u = UNIT_CATALOG[it.unitId];
+      const isMine = it.sellerId === player.sellerId;
+      const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / u.cd);
+      const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
+      const cd5 = +(u.cd * Math.pow(0.88, 4)).toFixed(2);
+      const dpsMax = u.farmMax > 0 ? 0 : Math.round(dmg5 / cd5);
+      const statTxt = u.farmMax > 0 ? `Farm $${u.farmMin}-$${u.farmMax}` : `DPS ${dps1.toLocaleString('vi-VN')}-${dpsMax.toLocaleString('vi-VN')}`;
+      return `
+        <div class="p-3 rounded-xl border-2 rarity-${u.rarity} flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">${u.icon}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/60 text-slate-200">${RARITIES[u.rarity].label}</span>
+            </div>
+            <div class="text-xs font-black text-white mt-1 truncate">${u.name}</div>
+            <div class="text-[10px] text-slate-300">${statTxt}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">Người bán: <b class="text-slate-200">${escapeHtml(it.sellerName || 'Ẩn danh')}</b></div>
+          </div>
+          ${isMine
+            ? `<button data-cancel-listing="${it.id}" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-extrabold transition">↩️ Thu hồi (${Number(it.price).toLocaleString('vi-VN')} 💎)</button>`
+            : `<button data-buy-listing="${it.id}" class="w-full py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black transition">💎 Mua (${Number(it.price).toLocaleString('vi-VN')} KC)</button>`
+          }
+        </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  $('btn-save-market-name').addEventListener('click', () => {
+    const nm = $('market-player-name').value.trim();
+    if (!nm) return showToast('Vui lòng nhập tên hợp lệ!');
+    player.playerName = nm.slice(0, 20);
+    saveGame();
+    showToast('Đã lưu tên hiển thị!');
+  });
+
+  $('btn-market-list').addEventListener('click', () => {
+    if (!marketDb) return showToast('Chợ Online chưa kết nối Firebase!');
+    const uid = $('market-sell-unit').value;
+    const price = parseInt($('market-sell-price').value, 10);
+    if (!uid) return showToast('Không có unit hợp lệ để bán!');
+    if (isNaN(price) || price < 10) return showToast('Giá tối thiểu là 10 Kim Cương!');
+    const idx = player.inventory.findIndex(x => x.uid === uid);
+    if (idx === -1 || uid === 'u1' || player.equipped.includes(uid)) return showToast('Không thể bán unit này!');
+
+    const [removed] = player.inventory.splice(idx, 1);
+    saveGame(); updateHeader(); renderInventory(); renderMarketSellOptions();
+
+    const listingRef = marketDb.ref('market/listings').push();
+    listingRef.set({
+      unitId: removed.unitId,
+      price,
+      sellerId: player.sellerId,
+      sellerName: player.playerName || 'Chiến Binh 9A11',
+      createdAt: Date.now()
+    }).then(() => {
+      $('market-sell-price').value = '';
+      showToast(`Đã đăng bán ${UNIT_CATALOG[removed.unitId].name} với giá ${price.toLocaleString('vi-VN')} 💎!`);
+    }).catch(() => {
+      player.inventory.push(removed);
+      saveGame(); updateHeader(); renderInventory(); renderMarketSellOptions();
+      showToast('Lỗi đăng bán! Đã hoàn lại unit vào kho.');
+    });
+  });
+
+  $('tab-market').addEventListener('click', (e) => {
+    const cancelBtn = e.target.closest('[data-cancel-listing]');
+    if (cancelBtn) {
+      if (!marketDb) return;
+      const id = cancelBtn.dataset.cancelListing;
+      const ref = marketDb.ref('market/listings/' + id);
+      let withdrawn = null;
+      ref.transaction((cur) => {
+        if (!cur || cur.sellerId !== player.sellerId) return;
+        withdrawn = cur;
+        return null;
+      }, (err, committed) => {
+        if (err || !committed || !withdrawn) return showToast('Không thể thu hồi (có thể đã có người mua)!');
+        player.inventory.push({ uid: genUid(), unitId: withdrawn.unitId });
+        saveGame(); updateHeader(); renderInventory();
+        showToast(`Đã thu hồi ${UNIT_CATALOG[withdrawn.unitId].name} về kho!`);
+      });
+      return;
+    }
+
+    const buyBtn = e.target.closest('[data-buy-listing]');
+    if (buyBtn) {
+      if (!marketDb) return;
+      const id = buyBtn.dataset.buyListing;
+      const item = marketListings[id];
+      if (!item) return showToast('Món hàng này không còn tồn tại!');
+      if (item.sellerId === player.sellerId) return showToast('Không thể tự mua hàng của chính mình!');
+      if (player.gems < item.price) return showToast('Không đủ Kim Cương!');
+
+      const ref = marketDb.ref('market/listings/' + id);
+      let bought = null;
+      ref.transaction((cur) => {
+        if (!cur || cur.sellerId === player.sellerId || player.gems < cur.price) return;
+        bought = cur;
+        return null;
+      }, (err, committed) => {
+        if (err || !committed || !bought) return showToast('Chậm tay mất rồi — unit đã được người khác mua!');
+        player.gems -= bought.price;
+        player.inventory.push({ uid: genUid(), unitId: bought.unitId });
+        saveGame(); updateHeader(); renderInventory();
+        marketDb.ref('market/payouts/' + bought.sellerId).push({
+          gems: bought.price,
+          unitName: UNIT_CATALOG[bought.unitId].name,
+          at: Date.now()
+        });
+        showToast(`🎉 Mua thành công ${UNIT_CATALOG[bought.unitId].name} với giá ${Number(bought.price).toLocaleString('vi-VN')} 💎!`);
+      });
+    }
+  });
+
+  ['market-search', 'market-filter-rarity', 'market-sort'].forEach(id => {
+    $(id).addEventListener('input', renderMarket);
+    $(id).addEventListener('change', renderMarket);
+  });
+
   // ==================== INIT ====================
   window.onload = () => {
     loadSave();
@@ -2705,6 +3053,7 @@
     renderLobbyLoadout();
     renderInventory();
     renderGachaCatalog();
+    initFirebaseMarket();
   };
 })();
 </script>
