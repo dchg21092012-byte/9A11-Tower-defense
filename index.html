@@ -100,6 +100,9 @@
         <span id="hdr-gems">0</span>
         <span class="text-[10px] text-cyan-400/80 hidden sm:inline">Kim Cương</span>
       </div>
+      <button id="btn-giftcode-open" class="h-9 px-2.5 rounded-lg bg-fuchsia-600/80 hover:bg-fuchsia-500 border border-fuchsia-400/50 flex items-center justify-center text-xs font-bold text-white transition" title="Nhập Giftcode">
+        🎁 Code
+      </button>
       <button id="btn-save-open" class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 transition" title="Lưu / Khôi phục dữ liệu">
         💾 Lưu
       </button>
@@ -110,7 +113,26 @@
   </header>
 
   <!-- LOBBY VIEW -->
+  <div id="maintenance-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center gap-3">
+    <div class="text-6xl">🛠️</div>
+    <h2 class="text-2xl font-black text-amber-300">SERVER ĐANG BẢO TRÌ</h2>
+    <p id="maintenance-msg" class="text-sm text-slate-300 max-w-md">Admin đang cập nhật hệ thống. Vui lòng quay lại sau ít phút!</p>
+  </div>
   <main id="lobby-view" class="flex-1 flex flex-col max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 gap-4">
+    <div id="global-announcement" class="hidden bg-indigo-950/80 border border-indigo-400/50 rounded-2xl px-4 py-2.5 text-xs font-bold text-indigo-200 flex items-center gap-2">
+      <span>📢</span>
+      <span id="global-announcement-text" class="flex-1"></span>
+    </div>
+    <div id="admin-abuse-banner" class="hidden bg-gradient-to-r from-fuchsia-950/90 via-rose-950/80 to-amber-950/80 border-2 border-amber-400/70 rounded-2xl px-4 py-3 text-xs font-bold text-amber-100 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+      <div class="flex items-center gap-2">
+        <span class="text-xl animate-bounce">⚡</span>
+        <div>
+          <div id="admin-abuse-title" class="font-black text-amber-300 text-sm">ADMIN ABUSE ĐANG DIỄN RA!</div>
+          <div id="admin-abuse-desc" class="text-[11px] text-amber-100/90"></div>
+        </div>
+      </div>
+      <span id="admin-abuse-buffs" class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-[11px]"></span>
+    </div>
     <!-- Lobby Nav Tabs -->
     <nav class="flex items-center gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 self-start w-full sm:w-auto overflow-x-auto">
       <button data-tab="play" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow">
@@ -174,9 +196,9 @@
     <section id="tab-gacha" class="hidden flex-col gap-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Banners -->
-        <div class="lg:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div id="gacha-banners-grid" class="lg:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Standard Coin Banner -->
-          <div class="bg-gradient-to-b from-slate-900 to-slate-900/90 border-2 border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+          <div data-crate="coin" class="bg-gradient-to-b from-slate-900 to-slate-900/90 border-2 border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
             <div class="absolute -right-6 -top-6 text-7xl opacity-10 pointer-events-none">📦</div>
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">HÒM XU THƯỜNG</span>
@@ -204,7 +226,7 @@
           </div>
 
           <!-- VIP Gem Banner -->
-          <div class="bg-gradient-to-b from-indigo-950/70 to-slate-900 border-2 border-cyan-400/50 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+          <div data-crate="gem" class="bg-gradient-to-b from-indigo-950/70 to-slate-900 border-2 border-cyan-400/50 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
             <div class="absolute -right-6 -top-6 text-7xl opacity-15 pointer-events-none">💎</div>
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 mb-2">HÒM KIM CƯƠNG VIP</span>
@@ -230,7 +252,7 @@
           </div>
 
           <!-- Verity Gem Banner -->
-          <div class="bg-gradient-to-b from-fuchsia-950/80 via-slate-900 to-slate-900 border-2 border-fuchsia-400/60 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+          <div data-crate="verity" class="bg-gradient-to-b from-fuchsia-950/80 via-slate-900 to-slate-900 border-2 border-fuchsia-400/60 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
             <div class="absolute -right-6 -top-6 text-7xl opacity-15 pointer-events-none">👑</div>
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40 mb-2">HÒM VE ĐẦU TY</span>
@@ -574,6 +596,21 @@
     </div>
   </div>
 
+  <!-- GIFTCODE MODAL -->
+  <div id="giftcode-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-fuchsia-400/50 rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-fuchsia-300">🎁 Nhập Giftcode</h3>
+        <button id="btn-close-giftcode" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Đóng</button>
+      </div>
+      <p class="text-xs text-slate-400">Nhập mã code do Admin phát để nhận Xu, Kim Cương hoặc Unit hiếm!</p>
+      <input id="giftcode-input" type="text" autocomplete="off" placeholder="VD: ADMIN9A11" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono uppercase text-fuchsia-300 focus:outline-none focus:border-fuchsia-400" />
+      <button id="btn-redeem-giftcode" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-indigo-500 hover:from-fuchsia-400 hover:to-indigo-400 text-white font-black text-xs transition">
+        🎁 Nhận Quà Ngay
+      </button>
+    </div>
+  </div>
+
   <!-- RICKROLL / TROLL MODAL -->
   <div id="troll-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-rose-500/60 rounded-3xl max-w-md w-full p-5 flex flex-col items-center gap-3 text-center shadow-2xl animate-pop">
@@ -908,8 +945,11 @@
     selectedMap: 'classroom',
     selectedDiff: 'easy',
     sellerId: '',
-    playerName: 'Chiến Binh 9A11'
+    playerName: 'Chiến Binh 9A11',
+    claimedAbuseIds: [],
+    redeemedCodes: []
   };
+  const BASE_UNIT_CATALOG = JSON.parse(JSON.stringify(UNIT_CATALOG));
 
   function wipeLegacySaves() {
     for (const k of OLD_WIPE_KEYS) {
@@ -1131,8 +1171,19 @@
     ]
   };
 
+  function getActiveAbuseEvent() {
+    if (!window._activeAbuseEvent) return null;
+    if (window._activeAbuseEvent.expiresAt && Date.now() > window._activeAbuseEvent.expiresAt) return null;
+    return window._activeAbuseEvent;
+  }
+
   function pickRarity(bannerType) {
-    const pool = POOLS[bannerType];
+    const ab = getActiveAbuseEvent();
+    const luck = ab && ab.luckMult > 1 ? ab.luckMult : 1;
+    const pool = POOLS[bannerType].map(p => ({
+      rarity: p.rarity,
+      weight: ['mythic', 'godly', 'secret', 'super_secret'].includes(p.rarity) ? p.weight * luck : p.weight
+    }));
     const total = pool.reduce((s, p) => s + p.weight, 0);
     let r = Math.random() * total;
     for (const p of pool) {
@@ -1794,6 +1845,11 @@
       gems = Math.min(100, gems);
     }
 
+    const abEnd = getActiveAbuseEvent();
+    if (abEnd && abEnd.rewardMult > 1) {
+      coins = Math.round(coins * abEnd.rewardMult);
+      gems = Math.round(gems * abEnd.rewardMult);
+    }
     player.coins += coins;
     player.gems += gems;
     saveGame();
@@ -2833,6 +2889,7 @@
         renderMarket();
       });
       claimMarketPayouts();
+      initAdminLiveSync();
     } catch (err) {
       $('market-setup-banner').classList.remove('hidden');
       $('market-status-badge').textContent = 'Lỗi kết nối';
@@ -3044,6 +3101,240 @@
   ['market-search', 'market-filter-rarity', 'market-sort'].forEach(id => {
     $(id).addEventListener('input', renderMarket);
     $(id).addEventListener('change', renderMarket);
+  });
+
+  // ==================== ADMIN LIVE SYNC & GIFTCODE ====================
+  let customCratesMap = {};
+  let deletedCratesMap = {};
+
+  function rebuildUnitCatalog(customUnits, deletedUnits) {
+    Object.keys(UNIT_CATALOG).forEach(k => delete UNIT_CATALOG[k]);
+    Object.entries(BASE_UNIT_CATALOG).forEach(([k, v]) => {
+      if (!deletedUnits || !deletedUnits[k]) UNIT_CATALOG[k] = { ...v };
+    });
+    if (customUnits) {
+      Object.entries(customUnits).forEach(([k, v]) => {
+        if (v && v.id && (!deletedUnits || !deletedUnits[k])) UNIT_CATALOG[v.id] = v;
+      });
+    }
+    renderLobbyLoadout();
+    renderInventory();
+    renderGachaCatalog();
+    renderMarket();
+  }
+
+  function renderAdminCrates() {
+    document.querySelectorAll('[data-crate]').forEach(el => {
+      const cid = el.dataset.crate;
+      if (deletedCratesMap && deletedCratesMap[cid]) el.classList.add('hidden');
+      else el.classList.remove('hidden');
+    });
+    document.querySelectorAll('[data-custom-crate]').forEach(el => el.remove());
+
+    const grid = $('gacha-banners-grid');
+    if (!grid) return;
+    Object.entries(customCratesMap || {}).forEach(([cid, cr]) => {
+      if (!cr || (deletedCratesMap && deletedCratesMap[cid])) return;
+      const items = Array.isArray(cr.items) ? cr.items.filter(x => x && UNIT_CATALOG[x.unitId] && x.weight > 0) : [];
+      const totalW = items.reduce((sum, x) => sum + Number(x.weight), 0) || 1;
+      const iconCurrency = cr.currency === 'coin' ? '🪙' : '💎';
+      const labelCurrency = cr.currency === 'coin' ? 'Xu' : 'KC';
+      const card = document.createElement('div');
+      card.dataset.customCrate = cid;
+      card.className = 'bg-gradient-to-b from-emerald-950/70 to-slate-900 border-2 border-emerald-400/50 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden';
+      card.innerHTML = `
+        <div class="absolute -right-6 -top-6 text-7xl opacity-15 pointer-events-none">${escapeHtml(cr.icon || '🎁')}</div>
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2">${escapeHtml(cr.badge || 'HÒM ADMIN')}</span>
+          <h3 class="text-xl font-black text-white">${escapeHtml(cr.name || 'Hòm Đặc Biệt')}</h3>
+          <p class="text-xs text-slate-300 mt-1">${escapeHtml(cr.desc || 'Hòm sự kiện do Admin tạo!')}</p>
+          <div class="mt-3 text-[11px] text-slate-300 flex flex-col gap-1 bg-slate-950/60 p-3 rounded-xl border border-slate-800 max-h-36 overflow-y-auto scrollbar-thin">
+            ${items.map(it => {
+              const u = UNIT_CATALOG[it.unitId];
+              const pct = ((Number(it.weight) / totalW) * 100).toFixed(2).replace(/\.00$/, '');
+              return `<div class="flex justify-between items-center"><span>${u.icon} ${escapeHtml(u.name)}</span><span class="font-bold text-amber-300">${pct}%</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-roll-custom="${cid}" data-count="1" class="py-2.5 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm transition active:scale-95">
+            Quay 1x<br><span class="text-xs font-bold">${iconCurrency} ${Number(cr.price1 || 100).toLocaleString('vi-VN')} ${labelCurrency}</span>
+          </button>
+          <button data-roll-custom="${cid}" data-count="10" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-sm transition active:scale-95">
+            Quay 10x<br><span class="text-xs font-bold">${iconCurrency} ${Number(cr.price10 || 900).toLocaleString('vi-VN')} ${labelCurrency}</span>
+          </button>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function rollCustomCrate(cid, count) {
+    const cr = customCratesMap[cid];
+    if (!cr) return showToast('Hòm này không còn tồn tại!');
+    const items = (cr.items || []).filter(x => x && UNIT_CATALOG[x.unitId] && x.weight > 0);
+    if (items.length === 0) return showToast('Hòm chưa có unit nào!');
+    const cost = count === 10 ? Number(cr.price10 || 900) : Number(cr.price1 || 100);
+    if (cr.currency === 'coin') {
+      if (player.coins < cost) return showToast('Không đủ Xu!');
+      player.coins -= cost;
+    } else {
+      if (player.gems < cost) return showToast('Không đủ Kim Cương!');
+      player.gems -= cost;
+    }
+
+    Sound.play('gacha');
+    const totalW = items.reduce((sum, x) => sum + Number(x.weight), 0);
+    const pulled = [];
+    let hasHigh = false;
+    for (let i = 0; i < count; i++) {
+      let r = Math.random() * totalW;
+      let chosen = items[0];
+      for (const it of items) {
+        r -= Number(it.weight);
+        if (r <= 0) { chosen = it; break; }
+      }
+      const unit = UNIT_CATALOG[chosen.unitId];
+      if (['legendary', 'mythic', 'godly', 'secret', 'super_secret', 'exclusive'].includes(unit.rarity)) hasHigh = true;
+      player.inventory.push({ uid: genUid(), unitId: unit.id });
+      pulled.push({ unit, sold: false });
+    }
+    saveGame(); updateHeader(); renderInventory();
+    if (hasHigh && typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+    $('gacha-results').innerHTML = pulled.map(p => `
+      <div class="p-2.5 rounded-2xl border-2 rarity-${p.unit.rarity} text-center flex flex-col items-center gap-1">
+        <div class="text-3xl">${p.unit.icon}</div>
+        <div class="text-[11px] font-black text-white leading-tight">${p.unit.name}</div>
+        <div class="text-[10px] font-extrabold uppercase" style="color:${RARITIES[p.unit.rarity].color}">${RARITIES[p.unit.rarity].label}</div>
+      </div>`).join('');
+    $('gacha-autosell-note').classList.add('hidden');
+    $('gacha-modal').classList.remove('hidden');
+  }
+
+  $('gacha-banners-grid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-roll-custom]');
+    if (!btn) return;
+    rollCustomCrate(btn.dataset.rollCustom, parseInt(btn.dataset.count, 10) || 1);
+  });
+
+  function updateAbuseBannerUI() {
+    const ab = getActiveAbuseEvent();
+    const el = $('admin-abuse-banner');
+    if (!ab) { el.classList.add('hidden'); return; }
+    $('admin-abuse-title').textContent = ab.title || '⚡ ADMIN ABUSE ĐANG DIỄN RA!';
+    $('admin-abuse-desc').textContent = ab.message || 'Toàn server đang được hưởng lây sự kiện từ Admin!';
+    const buffs = [];
+    if (ab.luckMult > 1) buffs.push(`x${ab.luckMult} Luck Gacha`);
+    if (ab.rewardMult > 1) buffs.push(`x${ab.rewardMult} Thưởng Trận`);
+    if (ab.expiresAt) {
+      const mins = Math.max(1, Math.ceil((ab.expiresAt - Date.now()) / 60000));
+      buffs.push(`Còn ~${mins} phút`);
+    }
+    $('admin-abuse-buffs').textContent = buffs.join(' • ') || 'Sự kiện Admin';
+    el.classList.remove('hidden');
+  }
+
+  function initAdminLiveSync() {
+    if (!marketDb) return;
+    let latestCustomUnits = {};
+    let latestDeletedUnits = {};
+
+    marketDb.ref('admin/customUnits').on('value', (snap) => {
+      latestCustomUnits = snap.val() || {};
+      rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits);
+      renderAdminCrates();
+    });
+    marketDb.ref('admin/deletedUnits').on('value', (snap) => {
+      latestDeletedUnits = snap.val() || {};
+      rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits);
+      renderAdminCrates();
+    });
+    marketDb.ref('admin/customCrates').on('value', (snap) => {
+      customCratesMap = snap.val() || {};
+      renderAdminCrates();
+    });
+    marketDb.ref('admin/deletedCrates').on('value', (snap) => {
+      deletedCratesMap = snap.val() || {};
+      renderAdminCrates();
+    });
+    marketDb.ref('admin/serverState').on('value', (snap) => {
+      const st = snap.val() || {};
+      if (st.announcement && st.announcement.trim()) {
+        $('global-announcement-text').textContent = st.announcement.trim();
+        $('global-announcement').classList.remove('hidden');
+      } else {
+        $('global-announcement').classList.add('hidden');
+      }
+      if (st.maintenance) {
+        $('maintenance-msg').textContent = st.maintenanceMsg || 'Admin đang bảo trì server. Vui lòng quay lại sau!';
+        $('maintenance-overlay').classList.remove('hidden');
+      } else {
+        $('maintenance-overlay').classList.add('hidden');
+      }
+    });
+    marketDb.ref('admin/abuseEvent').on('value', (snap) => {
+      const ev = snap.val();
+      window._activeAbuseEvent = ev || null;
+      updateAbuseBannerUI();
+      if (!ev || !ev.id) return;
+      if (ev.expiresAt && Date.now() > ev.expiresAt) return;
+      if (!Array.isArray(player.claimedAbuseIds)) player.claimedAbuseIds = [];
+      if (player.claimedAbuseIds.includes(ev.id)) return;
+
+      player.claimedAbuseIds.push(ev.id);
+      let got = [];
+      if (ev.coins > 0) { player.coins += Number(ev.coins); got.push(`+${Number(ev.coins).toLocaleString('vi-VN')} 🪙`); }
+      if (ev.gems > 0) { player.gems += Number(ev.gems); got.push(`+${Number(ev.gems).toLocaleString('vi-VN')} 💎`); }
+      if (ev.unitId && UNIT_CATALOG[ev.unitId]) {
+        player.inventory.push({ uid: genUid(), unitId: ev.unitId });
+        got.push(`${UNIT_CATALOG[ev.unitId].icon} ${UNIT_CATALOG[ev.unitId].name}`);
+      }
+      saveGame(); updateHeader(); renderInventory();
+      if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
+      showToast(`⚡ ADMIN ABUSE: ${ev.message || 'Quà toàn server!'} (${got.join(', ') || 'Buff đang bật!'})`);
+    });
+    setInterval(updateAbuseBannerUI, 15000);
+  }
+
+  $('btn-giftcode-open').addEventListener('click', () => {
+    $('giftcode-input').value = '';
+    $('giftcode-modal').classList.remove('hidden');
+    setTimeout(() => $('giftcode-input').focus(), 40);
+  });
+  $('btn-close-giftcode').addEventListener('click', () => $('giftcode-modal').classList.add('hidden'));
+  $('giftcode-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btn-redeem-giftcode').click(); });
+  $('btn-redeem-giftcode').addEventListener('click', () => {
+    if (!marketDb) return showToast('Chưa kết nối Firebase để kiểm tra Giftcode!');
+    const code = $('giftcode-input').value.trim().toUpperCase();
+    if (!code) return showToast('Vui lòng nhập mã code!');
+    if (!Array.isArray(player.redeemedCodes)) player.redeemedCodes = [];
+    if (player.redeemedCodes.includes(code)) return showToast('Bạn đã sử dụng mã code này rồi!');
+
+    const ref = marketDb.ref('admin/giftcodes/' + code);
+    let claimedData = null;
+    let failReason = '';
+    ref.transaction((cur) => {
+      if (!cur) { failReason = 'Mã code không tồn tại!'; return; }
+      if (cur.expiresAt && Date.now() > cur.expiresAt) { failReason = 'Mã code đã hết hạn!'; return; }
+      const used = Number(cur.usedCount || 0);
+      const maxU = Number(cur.maxUses || 0);
+      if (maxU > 0 && used >= maxU) { failReason = 'Mã code đã hết lượt sử dụng!'; return; }
+      claimedData = { ...cur };
+      return { ...cur, usedCount: used + 1 };
+    }, (err, committed) => {
+      if (err || !committed || !claimedData) return showToast(failReason || 'Không thể nhận code!');
+      player.redeemedCodes.push(code);
+      const got = [];
+      if (claimedData.coins > 0) { player.coins += Number(claimedData.coins); got.push(`+${Number(claimedData.coins).toLocaleString('vi-VN')} 🪙`); }
+      if (claimedData.gems > 0) { player.gems += Number(claimedData.gems); got.push(`+${Number(claimedData.gems).toLocaleString('vi-VN')} 💎`); }
+      if (claimedData.unitId && UNIT_CATALOG[claimedData.unitId]) {
+        player.inventory.push({ uid: genUid(), unitId: claimedData.unitId });
+        got.push(`${UNIT_CATALOG[claimedData.unitId].icon} ${UNIT_CATALOG[claimedData.unitId].name}`);
+      }
+      saveGame(); updateHeader(); renderInventory();
+      $('giftcode-modal').classList.add('hidden');
+      if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+      showToast(`🎁 Nhận code ${code} thành công: ${got.join(', ') || 'OK!'}`);
+    });
   });
 
   // ==================== INIT ====================
