@@ -73,6 +73,7 @@
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
   </style>
+  <style id="dynamic-rarity-styles"></style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
@@ -88,17 +89,21 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2 sm:gap-3">
-      <div class="flex items-center gap-1.5 bg-slate-800/90 border border-amber-500/40 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-amber-300">
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <div id="hdr-pill-coin" class="flex items-center gap-1.5 bg-slate-800/90 border border-amber-500/40 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-amber-300">
         <span>🪙</span>
         <span id="hdr-coins">0</span>
         <span class="text-[10px] text-amber-400/80 hidden sm:inline">Xu</span>
       </div>
-      <div class="flex items-center gap-1.5 bg-slate-800/90 border border-cyan-400/40 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-cyan-300">
+      <div id="hdr-pill-gem" class="flex items-center gap-1.5 bg-slate-800/90 border border-cyan-400/40 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-cyan-300">
         <span>💎</span>
         <span id="hdr-gems">0</span>
         <span class="text-[10px] text-cyan-400/80 hidden sm:inline">Kim Cương</span>
       </div>
+      <div id="hdr-custom-currencies" class="flex items-center gap-1.5 flex-wrap"></div>
+      <button id="btn-farm-open" class="hidden h-9 px-2.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 flex items-center justify-center text-xs font-bold text-white transition" title="Bảng Farm Level">
+        🌾 Farm Lv.<span id="hdr-farm-lv" class="ml-1">1</span>
+      </button>
       <button id="btn-giftcode-open" class="h-9 px-2.5 rounded-lg bg-fuchsia-600/80 hover:bg-fuchsia-500 border border-fuchsia-400/50 flex items-center justify-center text-xs font-bold text-white transition" title="Nhập Giftcode">
         🎁 Code
       </button>
@@ -264,10 +269,10 @@
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <button id="btn-roll-verity-1" class="py-2.5 px-3 rounded-xl bg-fuchsia-400 hover:bg-fuchsia-300 text-slate-950 font-black text-sm transition active:scale-95">
-                Quay 1x<br><span class="text-xs font-bold">💎 200 KC</span>
+                Mua 1 Hòm<br><span class="text-xs font-bold">💎 200 KC</span>
               </button>
               <button id="btn-roll-verity-10" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-fuchsia-400 to-amber-400 hover:from-fuchsia-300 hover:to-amber-300 text-slate-950 font-black text-sm transition active:scale-95">
-                Quay 10x<br><span class="text-xs font-bold">💎 1900 KC</span>
+                Mua 10 Hòm<br><span class="text-xs font-bold">💎 1900 KC</span>
               </button>
             </div>
           </div>
@@ -306,6 +311,13 @@
 
     <!-- TAB 3: UNITS INVENTORY -->
     <section id="tab-units" class="hidden flex-col gap-4">
+      <div class="bg-slate-900 border border-fuchsia-500/40 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-fuchsia-300">📦 Kho Hòm (Crates) — Mở hoặc Bán</h2>
+          <span id="crate-inv-count" class="text-xs font-bold text-slate-400">0 hòm</span>
+        </div>
+        <div id="crate-inv-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+      </div>
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -595,6 +607,24 @@
     </div>
   </div>
 
+  <!-- FARM PASS MODAL -->
+  <div id="farm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-emerald-400/50 rounded-3xl max-w-lg w-full p-5 space-y-3 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 id="farm-modal-title" class="text-base font-black text-emerald-300">🌾 Bảng Farm (EXP & Quà)</h3>
+        <button id="btn-close-farm" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Đóng</button>
+      </div>
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+        <div class="flex justify-between text-xs font-bold">
+          <span class="text-emerald-300">Cấp hiện tại: <b id="farm-lv-txt">Lv.1</b></span>
+          <span class="text-slate-300">Tổng EXP: <b id="farm-exp-txt">0</b></span>
+        </div>
+        <p id="farm-exp-rates" class="text-[11px] text-slate-400"></p>
+      </div>
+      <div id="farm-levels-list" class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin pr-1"></div>
+    </div>
+  </div>
+
   <!-- GIFTCODE MODAL -->
   <div id="giftcode-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-fuchsia-400/50 rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl animate-pop">
@@ -804,7 +834,7 @@
       color: '#ec4899', projColor: '#e879f9', desc: 'GODLY 9A11! Tốc độ bắn siêu nhanh, DPS cực gắt.'
     },
     kim_prime: {
-      id: 'kim_prime', name: 'Kim Prime', rarity: 'godly', icon: '🤯',
+      id: 'kim_prime', name: 'Kim Prime', rarity: 'godly', icon: '👸',
       cost: 2950, dmg: 1850, range: 216, cd: 0.5, aoe: 155, slow: 0.3, farmMin: 0, farmMax: 0, maxPlace: 0, moveable: false,
       color: '#f472b6', projColor: '#38bdf8', desc: 'GODLY Prime! Phiên bản tối thượng của Kim với AOE cực rộng.'
     },
@@ -946,9 +976,20 @@
     sellerId: '',
     playerName: 'Chiến Binh 9A11',
     claimedAbuseIds: [],
-    redeemedCodes: []
+    redeemedCodes: [],
+    crates: [],
+    customCurrencies: {},
+    farmExp: 0,
+    claimedFarmLevels: []
   };
   const BASE_UNIT_CATALOG = JSON.parse(JSON.stringify(UNIT_CATALOG));
+  const BASE_RARITIES = JSON.parse(JSON.stringify(RARITIES));
+  const BASE_MAPS = JSON.parse(JSON.stringify(MAPS));
+  const BASE_CURRENCIES = {
+    coin: { id: 'coin', name: 'Xu', icon: '🪙', color: '#fbbf24' },
+    gem:  { id: 'gem',  name: 'Kim Cương', icon: '💎', color: '#22d3ee' }
+  };
+  let CURRENCIES = JSON.parse(JSON.stringify(BASE_CURRENCIES));
 
   function wipeLegacySaves() {
     for (const k of OLD_WIPE_KEYS) {
@@ -1012,11 +1053,38 @@
     toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
   }
 
+  function getCurrencyBalance(cid) {
+    if (cid === 'coin') return player.coins || 0;
+    if (cid === 'gem') return player.gems || 0;
+    return (player.customCurrencies && player.customCurrencies[cid]) || 0;
+  }
+  function addCurrencyBalance(cid, amt) {
+    if (!amt) return;
+    if (cid === 'coin') player.coins = Math.max(0, (player.coins || 0) + amt);
+    else if (cid === 'gem') player.gems = Math.max(0, (player.gems || 0) + amt);
+    else {
+      if (!player.customCurrencies) player.customCurrencies = {};
+      player.customCurrencies[cid] = Math.max(0, (player.customCurrencies[cid] || 0) + amt);
+    }
+  }
   function updateHeader() {
     $('hdr-coins').textContent = player.coins.toLocaleString('vi-VN');
     $('hdr-gems').textContent = player.gems.toLocaleString('vi-VN');
+    if ($('hdr-pill-coin')) $('hdr-pill-coin').classList.toggle('hidden', !CURRENCIES.coin);
+    if ($('hdr-pill-gem')) $('hdr-pill-gem').classList.toggle('hidden', !CURRENCIES.gem);
+    const customWrap = $('hdr-custom-currencies');
+    if (customWrap) {
+      const customs = Object.values(CURRENCIES).filter(c => c.id !== 'coin' && c.id !== 'gem');
+      customWrap.innerHTML = customs.map(c => `
+        <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-600/60 rounded-full px-2.5 py-1 text-xs font-bold" style="color:${escapeHtml(c.color || '#f8fafc')}">
+          <span>${escapeHtml(c.icon || '🪙')}</span>
+          <span>${getCurrencyBalance(c.id).toLocaleString('vi-VN')}</span>
+          <span class="text-[10px] opacity-80 hidden sm:inline">${escapeHtml(c.name)}</span>
+        </div>`).join('');
+    }
     $('tab-unit-count').textContent = player.inventory.length;
     $('chk-autosell').checked = !!player.autoSell;
+    if (typeof updateFarmHeader === 'function') updateFarmHeader();
   }
 
   // ==================== LOBBY RENDERING ====================
@@ -1192,17 +1260,55 @@
     return pool[0].rarity;
   }
 
-  function rollGacha(bannerType, count) {
-    const cost = bannerType === 'coin'
-      ? (count === 10 ? 900 : 100)
-      : bannerType === 'verity'
-        ? (count === 10 ? 1900 : 200)
-        : (count === 10 ? 900 : 100);
-    if (bannerType === 'coin' && player.coins < cost) return showToast('Không đủ Xu! Hãy chơi thêm trận để kiếm Xu.');
-    if (bannerType !== 'coin' && player.gems < cost) return showToast('Không đủ Kim Cương!');
+  function getCrateConfig(crateId) {
+    const ov = (window._crateOverrides && window._crateOverrides[crateId]) || null;
+    if (crateId === 'coin') {
+      return ov || { id: 'coin', name: 'Triệu Hồi Lớp Học', currency: 'coin', price1: 100, price10: 900, mode: 'instant', items: null };
+    }
+    if (crateId === 'gem') {
+      return ov || { id: 'gem', name: 'Triệu Hồi Titan 9A11', currency: 'gem', price1: 100, price10: 900, mode: 'instant', items: null };
+    }
+    if (crateId === 'verity') {
+      return ov || {
+        id: 'verity', name: 'Hòm Ve Đầu Ty', currency: 'gem', price1: 200, price10: 1900, mode: 'crate',
+        items: [{ unitId: 've_dau_ty', weight: 99.99 }, { unitId: 'quai_vat_ve_dau_ty', weight: 0.01 }]
+      };
+    }
+    return customCratesMap[crateId] || null;
+  }
 
-    if (bannerType === 'coin') player.coins -= cost;
-    else player.gems -= cost;
+  function rollFromItems(items) {
+    const valid = (items || []).filter(x => x && UNIT_CATALOG[x.unitId] && Number(x.weight) > 0);
+    if (valid.length === 0) return null;
+    const totalW = valid.reduce((sum, x) => sum + Number(x.weight), 0);
+    let r = Math.random() * totalW;
+    for (const it of valid) {
+      r -= Number(it.weight);
+      if (r <= 0) return UNIT_CATALOG[it.unitId];
+    }
+    return UNIT_CATALOG[valid[0].unitId];
+  }
+
+  function rollGacha(bannerType, count) {
+    const cfg = getCrateConfig(bannerType);
+    if (!cfg) return showToast('Hòm này không tồn tại!');
+    const curr = cfg.currency || (bannerType === 'coin' ? 'coin' : 'gem');
+    const cost = count === 10 ? Number(cfg.price10 || 900) : Number(cfg.price1 || 100);
+    if (getCurrencyBalance(curr) < cost) {
+      const cname = CURRENCIES[curr] ? CURRENCIES[curr].name : curr;
+      return showToast(`Không đủ ${cname}!`);
+    }
+    addCurrencyBalance(curr, -cost);
+
+    if (cfg.mode === 'crate') {
+      if (!Array.isArray(player.crates)) player.crates = [];
+      for (let i = 0; i < count; i++) {
+        player.crates.push({ uid: genUid(), crateId: bannerType });
+      }
+      saveGame(); updateHeader(); renderCrateInventory();
+      Sound.play('gacha');
+      return showToast(`📦 Đã mua ${count}x ${cfg.name} bỏ vào Kho Hòm!`);
+    }
 
     Sound.play('gacha');
     const pulled = [];
@@ -1212,14 +1318,17 @@
 
     for (let i = 0; i < count; i++) {
       let unit, rar;
-      if (bannerType === 'verity') {
-        unit = Math.random() < 0.0001 ? UNIT_CATALOG.quai_vat_ve_dau_ty : UNIT_CATALOG.ve_dau_ty;
+      if (Array.isArray(cfg.items) && cfg.items.length > 0) {
+        unit = rollFromItems(cfg.items);
+        if (!unit) return showToast('Hòm chưa có unit hợp lệ!');
         rar = unit.rarity;
-        if (unit.id === 'quai_vat_ve_dau_ty') hasHigh = true;
+        if (['legendary', 'mythic', 'godly', 'secret', 'super_secret', 'exclusive'].includes(rar) && unit.id !== 've_dau_ty') hasHigh = true;
       } else {
         rar = pickRarity(bannerType);
-        const candidates = Object.values(UNIT_CATALOG).filter(u => u.rarity === rar);
-        unit = candidates[Math.floor(Math.random() * candidates.length)];
+        const candidates = Object.values(UNIT_CATALOG).filter(u => u.rarity === rar && (!u.isCustom || u.allowStandardGacha));
+        const poolList = candidates.length > 0 ? candidates : Object.values(UNIT_CATALOG).filter(u => !u.isCustom);
+        unit = poolList[Math.floor(Math.random() * poolList.length)];
+        rar = unit.rarity;
         if (['legendary', 'mythic', 'godly', 'secret', 'super_secret'].includes(rar)) hasHigh = true;
       }
 
@@ -1400,6 +1509,17 @@
   }
 
   function buildWaveQueue(waveNum) {
+    const customWave = window._waveOverrides && window._waveOverrides[match.map.id] && window._waveOverrides[match.map.id][String(waveNum)];
+    if (Array.isArray(customWave) && customWave.length > 0) {
+      const cq = [];
+      const mult = match.diff.hpMult * match.map.hpMult;
+      customWave.forEach(entry => {
+        if (!entry || !entry.enemyKey || !ENEMY_TYPES[entry.enemyKey]) return;
+        const cnt = Math.max(1, parseInt(entry.count, 10) || 1);
+        for (let i = 0; i < cnt; i++) cq.push(makeEnemyData(entry.enemyKey, mult, 1));
+      });
+      if (cq.length > 0) return cq;
+    }
     const q = [];
     const extraWaves = (match.diff.id === 'endless' && waveNum > 30) ? (waveNum - 30) : 0;
     const endlessHpBuff = extraWaves > 0 ? Math.min(2.0, 1 + extraWaves * 0.05) : 1;
@@ -1851,6 +1971,12 @@
     }
     player.coins += coins;
     player.gems += gems;
+    if (typeof awardFarmExp === 'function') {
+      const fp = window._farmPassConfig || {};
+      const farmUnits = match.towers ? match.towers.filter(t => t.farmMax > 0).length : 0;
+      const gain = (Number(fp.expPerMatch || 25) + match.wave * Number(fp.expPerWave || 5) + farmUnits * Number(fp.expPerFarmUnit || 10));
+      if (gain > 0) awardFarmExp(gain);
+    }
     saveGame();
     updateHeader();
 
@@ -3102,7 +3228,7 @@
     $(id).addEventListener('change', renderMarket);
   });
 
-  // ==================== ADMIN LIVE SYNC & GIFTCODE ====================
+  // ==================== ADMIN LIVE SYNC, CRATES, FARM PASS & GIFTCODE ====================
   let customCratesMap = {};
   let deletedCratesMap = {};
 
@@ -3113,7 +3239,7 @@
     });
     if (customUnits) {
       Object.entries(customUnits).forEach(([k, v]) => {
-        if (v && v.id && (!deletedUnits || !deletedUnits[k])) UNIT_CATALOG[v.id] = v;
+        if (v && v.id && (!deletedUnits || !deletedUnits[k])) UNIT_CATALOG[v.id] = { ...v, isCustom: true };
       });
     }
     renderLobbyLoadout();
@@ -3122,11 +3248,163 @@
     renderMarket();
   }
 
+  function rebuildRarities(customRar, deletedRar) {
+    Object.keys(RARITIES).forEach(k => delete RARITIES[k]);
+    Object.entries(BASE_RARITIES).forEach(([k, v]) => {
+      if (!deletedRar || !deletedRar[k]) RARITIES[k] = { ...v };
+    });
+    let css = '';
+    if (customRar) {
+      Object.entries(customRar).forEach(([k, v]) => {
+        if (v && v.id && (!deletedRar || !deletedRar[k])) {
+          RARITIES[v.id] = { ...v };
+          const col = v.color || '#38bdf8';
+          css += `.rarity-${v.id}{border-color:${col};background:linear-gradient(135deg,#0f172a,${col}33);box-shadow:0 0 18px ${col}66;}\n`;
+        }
+      });
+    }
+    if ($('dynamic-rarity-styles')) $('dynamic-rarity-styles').textContent = css;
+    const opts = '<option value="all">Tất cả bậc</option>' + Object.entries(RARITIES)
+      .sort((a, b) => (b[1].order || 0) - (a[1].order || 0))
+      .map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`).join('');
+    if ($('filter-rarity')) $('filter-rarity').innerHTML = opts;
+    if ($('market-filter-rarity')) $('market-filter-rarity').innerHTML = opts;
+    renderInventory();
+    renderGachaCatalog();
+  }
+
+  function rebuildCurrencies(customCurr, deletedCurr) {
+    Object.keys(CURRENCIES).forEach(k => delete CURRENCIES[k]);
+    Object.entries(BASE_CURRENCIES).forEach(([k, v]) => {
+      if (!deletedCurr || !deletedCurr[k]) CURRENCIES[k] = { ...v };
+    });
+    if (customCurr) {
+      Object.entries(customCurr).forEach(([k, v]) => {
+        if (v && v.id && (!deletedCurr || !deletedCurr[k])) CURRENCIES[v.id] = { ...v };
+      });
+    }
+    updateHeader();
+    renderAdminCrates();
+  }
+
+  function rebuildMaps(customMaps, deletedMaps) {
+    MAPS.length = 0;
+    BASE_MAPS.forEach(m => { if (!deletedMaps || !deletedMaps[m.id]) MAPS.push({ ...m }); });
+    if (customMaps) {
+      Object.entries(customMaps).forEach(([k, m]) => {
+        if (m && m.id && (!deletedMaps || !deletedMaps[k])) MAPS.push({ ...m });
+      });
+    }
+    if (MAPS.length > 0 && !MAPS.some(m => m.id === player.selectedMap)) {
+      player.selectedMap = MAPS[0].id;
+    }
+    renderMapsAndDiffs();
+  }
+
+  function renderCrateInventory() {
+    const grid = $('crate-inv-grid');
+    if (!grid) return;
+    const list = Array.isArray(player.crates) ? player.crates : [];
+    $('crate-inv-count').textContent = `${list.length} hòm`;
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-3 text-center">Kho hòm trống. Mua Hòm Ve Đầu Ty hoặc Hòm Crate của Admin để tích trữ, mở hoặc bán!</div>';
+      return;
+    }
+    const grouped = {};
+    list.forEach(c => {
+      if (!grouped[c.crateId]) grouped[c.crateId] = [];
+      grouped[c.crateId].push(c.uid);
+    });
+    grid.innerHTML = Object.entries(grouped).map(([cid, uids]) => {
+      const cfg = getCrateConfig(cid) || { name: cid, icon: '📦', price1: 100, currency: 'gem' };
+      const currObj = CURRENCIES[cfg.currency || 'gem'] || { icon: '💎', name: 'KC' };
+      const sellVal = Math.max(10, Math.round(Number(cfg.price1 || 100) * 0.5));
+      return `
+        <div class="p-3 rounded-xl bg-slate-950/80 border-2 border-fuchsia-400/50 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">${escapeHtml(cfg.icon || '📦')}</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-xs font-black">x${uids.length}</span>
+          </div>
+          <div class="text-xs font-black text-white truncate">${escapeHtml(cfg.name || cid)}</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-open-crate="${cid}" data-open-n="1" class="py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px]">Mở 1</button>
+            <button data-open-crate="${cid}" data-open-n="${uids.length}" class="py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-[11px]">Mở hết</button>
+            <button data-sell-crate="${cid}" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-rose-600 text-amber-300 hover:text-white font-bold text-[10px]">Bán +${sellVal}${currObj.icon}</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  $('tab-units').addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open-crate]');
+    if (openBtn) {
+      const cid = openBtn.dataset.openCrate;
+      const n = Math.max(1, parseInt(openBtn.dataset.openN, 10) || 1);
+      const cfg = getCrateConfig(cid);
+      if (!cfg) return showToast('Hòm này không còn cấu hình!');
+      const matching = (player.crates || []).filter(c => c.crateId === cid);
+      const take = Math.min(n, matching.length);
+      if (take <= 0) return;
+
+      let removed = 0;
+      player.crates = player.crates.filter(c => {
+        if (c.crateId === cid && removed < take) { removed++; return false; }
+        return true;
+      });
+
+      Sound.play('gacha');
+      const pulled = [];
+      let hasHigh = false;
+      for (let i = 0; i < take; i++) {
+        const unit = rollFromItems(cfg.items) || UNIT_CATALOG.ve_dau_ty || Object.values(UNIT_CATALOG)[0];
+        if (['legendary', 'mythic', 'godly', 'secret', 'super_secret', 'exclusive'].includes(unit.rarity) && unit.id !== 've_dau_ty') hasHigh = true;
+        player.inventory.push({ uid: genUid(), unitId: unit.id });
+        pulled.push({ unit, sold: false });
+      }
+      saveGame(); updateHeader(); renderInventory(); renderCrateInventory();
+      if (hasHigh && typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+      $('gacha-results').innerHTML = pulled.map(p => `
+        <div class="p-2.5 rounded-2xl border-2 rarity-${p.unit.rarity} text-center flex flex-col items-center gap-1">
+          <div class="text-3xl">${p.unit.icon}</div>
+          <div class="text-[11px] font-black text-white leading-tight">${p.unit.name}</div>
+          <div class="text-[10px] font-extrabold uppercase" style="color:${(RARITIES[p.unit.rarity] || {}).color || '#fff'}">${(RARITIES[p.unit.rarity] || {}).label || p.unit.rarity}</div>
+        </div>`).join('');
+      $('gacha-autosell-note').classList.add('hidden');
+      $('gacha-modal').classList.remove('hidden');
+      return;
+    }
+
+    const sellBtn = e.target.closest('[data-sell-crate]');
+    if (sellBtn) {
+      const cid = sellBtn.dataset.sellCrate;
+      const idx = (player.crates || []).findIndex(c => c.crateId === cid);
+      if (idx === -1) return;
+      player.crates.splice(idx, 1);
+      const cfg = getCrateConfig(cid) || { price1: 100, currency: 'gem', name: cid };
+      const curr = cfg.currency || 'gem';
+      const val = Math.max(10, Math.round(Number(cfg.price1 || 100) * 0.5));
+      addCurrencyBalance(curr, val);
+      saveGame(); updateHeader(); renderCrateInventory();
+      const cObj = CURRENCIES[curr] || { icon: '💎' };
+      showToast(`💰 Đã bán 1x ${cfg.name || cid} nhận +${val} ${cObj.icon}!`);
+    }
+  });
+
   function renderAdminCrates() {
     document.querySelectorAll('[data-crate]').forEach(el => {
       const cid = el.dataset.crate;
       if (deletedCratesMap && deletedCratesMap[cid]) el.classList.add('hidden');
       else el.classList.remove('hidden');
+
+      const ov = window._crateOverrides && window._crateOverrides[cid];
+      if (ov) {
+        const currObj = CURRENCIES[ov.currency || 'gem'] || { icon: '💎', name: 'KC' };
+        const b1 = el.querySelector('button[id$="-1"]');
+        const b10 = el.querySelector('button[id$="-10"]');
+        const modeTxt = ov.mode === 'crate' ? 'Mua' : 'Quay';
+        if (b1) b1.innerHTML = `${modeTxt} 1${ov.mode === 'crate' ? ' Hòm' : 'x'}<br><span class="text-xs font-bold">${currObj.icon} ${Number(ov.price1 || 100).toLocaleString('vi-VN')} ${currObj.name}</span>`;
+        if (b10) b10.innerHTML = `${modeTxt} 10${ov.mode === 'crate' ? ' Hòm' : 'x'}<br><span class="text-xs font-bold">${currObj.icon} ${Number(ov.price10 || 900).toLocaleString('vi-VN')} ${currObj.name}</span>`;
+      }
     });
     document.querySelectorAll('[data-custom-crate]').forEach(el => el.remove());
 
@@ -3136,15 +3414,15 @@
       if (!cr || (deletedCratesMap && deletedCratesMap[cid])) return;
       const items = Array.isArray(cr.items) ? cr.items.filter(x => x && UNIT_CATALOG[x.unitId] && x.weight > 0) : [];
       const totalW = items.reduce((sum, x) => sum + Number(x.weight), 0) || 1;
-      const iconCurrency = cr.currency === 'coin' ? '🪙' : '💎';
-      const labelCurrency = cr.currency === 'coin' ? 'Xu' : 'KC';
+      const currObj = CURRENCIES[cr.currency || 'gem'] || { icon: '💎', name: 'KC' };
+      const isCrateMode = cr.mode === 'crate';
       const card = document.createElement('div');
       card.dataset.customCrate = cid;
       card.className = 'bg-gradient-to-b from-emerald-950/70 to-slate-900 border-2 border-emerald-400/50 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden';
       card.innerHTML = `
         <div class="absolute -right-6 -top-6 text-7xl opacity-15 pointer-events-none">${escapeHtml(cr.icon || '🎁')}</div>
         <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2">${escapeHtml(cr.badge || 'HÒM ADMIN')}</span>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2">${escapeHtml(cr.badge || 'HÒM ADMIN')}${isCrateMode ? ' • DẠNG CRATE' : ''}</span>
           <h3 class="text-xl font-black text-white">${escapeHtml(cr.name || 'Hòm Đặc Biệt')}</h3>
           <p class="text-xs text-slate-300 mt-1">${escapeHtml(cr.desc || 'Hòm sự kiện do Admin tạo!')}</p>
           <div class="mt-3 text-[11px] text-slate-300 flex flex-col gap-1 bg-slate-950/60 p-3 rounded-xl border border-slate-800 max-h-36 overflow-y-auto scrollbar-thin">
@@ -3157,62 +3435,103 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <button data-roll-custom="${cid}" data-count="1" class="py-2.5 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm transition active:scale-95">
-            Quay 1x<br><span class="text-xs font-bold">${iconCurrency} ${Number(cr.price1 || 100).toLocaleString('vi-VN')} ${labelCurrency}</span>
+            ${isCrateMode ? 'Mua 1 Hòm' : 'Quay 1x'}<br><span class="text-xs font-bold">${currObj.icon} ${Number(cr.price1 || 100).toLocaleString('vi-VN')} ${currObj.name}</span>
           </button>
           <button data-roll-custom="${cid}" data-count="10" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-sm transition active:scale-95">
-            Quay 10x<br><span class="text-xs font-bold">${iconCurrency} ${Number(cr.price10 || 900).toLocaleString('vi-VN')} ${labelCurrency}</span>
+            ${isCrateMode ? 'Mua 10 Hòm' : 'Quay 10x'}<br><span class="text-xs font-bold">${currObj.icon} ${Number(cr.price10 || 900).toLocaleString('vi-VN')} ${currObj.name}</span>
           </button>
         </div>`;
       grid.appendChild(card);
     });
   }
 
-  function rollCustomCrate(cid, count) {
-    const cr = customCratesMap[cid];
-    if (!cr) return showToast('Hòm này không còn tồn tại!');
-    const items = (cr.items || []).filter(x => x && UNIT_CATALOG[x.unitId] && x.weight > 0);
-    if (items.length === 0) return showToast('Hòm chưa có unit nào!');
-    const cost = count === 10 ? Number(cr.price10 || 900) : Number(cr.price1 || 100);
-    if (cr.currency === 'coin') {
-      if (player.coins < cost) return showToast('Không đủ Xu!');
-      player.coins -= cost;
-    } else {
-      if (player.gems < cost) return showToast('Không đủ Kim Cương!');
-      player.gems -= cost;
-    }
-
-    Sound.play('gacha');
-    const totalW = items.reduce((sum, x) => sum + Number(x.weight), 0);
-    const pulled = [];
-    let hasHigh = false;
-    for (let i = 0; i < count; i++) {
-      let r = Math.random() * totalW;
-      let chosen = items[0];
-      for (const it of items) {
-        r -= Number(it.weight);
-        if (r <= 0) { chosen = it; break; }
-      }
-      const unit = UNIT_CATALOG[chosen.unitId];
-      if (['legendary', 'mythic', 'godly', 'secret', 'super_secret', 'exclusive'].includes(unit.rarity)) hasHigh = true;
-      player.inventory.push({ uid: genUid(), unitId: unit.id });
-      pulled.push({ unit, sold: false });
-    }
-    saveGame(); updateHeader(); renderInventory();
-    if (hasHigh && typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
-    $('gacha-results').innerHTML = pulled.map(p => `
-      <div class="p-2.5 rounded-2xl border-2 rarity-${p.unit.rarity} text-center flex flex-col items-center gap-1">
-        <div class="text-3xl">${p.unit.icon}</div>
-        <div class="text-[11px] font-black text-white leading-tight">${p.unit.name}</div>
-        <div class="text-[10px] font-extrabold uppercase" style="color:${RARITIES[p.unit.rarity].color}">${RARITIES[p.unit.rarity].label}</div>
-      </div>`).join('');
-    $('gacha-autosell-note').classList.add('hidden');
-    $('gacha-modal').classList.remove('hidden');
-  }
-
   $('gacha-banners-grid').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-roll-custom]');
     if (!btn) return;
-    rollCustomCrate(btn.dataset.rollCustom, parseInt(btn.dataset.count, 10) || 1);
+    rollGacha(btn.dataset.rollCustom, parseInt(btn.dataset.count, 10) || 1);
+  });
+
+  // FARM PASS SYSTEM
+  function getFarmLevelFromExp(exp) {
+    const fp = window._farmPassConfig;
+    if (!fp || !Array.isArray(fp.levels)) return 1;
+    let lv = 1;
+    fp.levels.forEach(m => { if (exp >= Number(m.expRequired || 0)) lv = Math.max(lv, Number(m.level || 1)); });
+    return lv;
+  }
+  function updateFarmHeader() {
+    const fp = window._farmPassConfig;
+    const btn = $('btn-farm-open');
+    if (!btn) return;
+    if (!fp || !fp.enabled) { btn.classList.add('hidden'); return; }
+    btn.classList.remove('hidden');
+    $('hdr-farm-lv').textContent = getFarmLevelFromExp(player.farmExp || 0);
+  }
+  function awardFarmExp(amt) {
+    if (!window._farmPassConfig || !window._farmPassConfig.enabled || amt <= 0) return;
+    const oldLv = getFarmLevelFromExp(player.farmExp || 0);
+    player.farmExp = (player.farmExp || 0) + amt;
+    const newLv = getFarmLevelFromExp(player.farmExp);
+    updateFarmHeader();
+    if (newLv > oldLv) showToast(`🌾 Bảng Farm lên cấp Lv.${newLv}! Mở 🌾 Farm để nhận quà!`);
+  }
+  function renderFarmModal() {
+    const fp = window._farmPassConfig || {};
+    $('farm-modal-title').textContent = fp.title || '🌾 Bảng Farm (EXP & Quà)';
+    const exp = player.farmExp || 0;
+    const lv = getFarmLevelFromExp(exp);
+    $('farm-lv-txt').textContent = `Lv.${lv}`;
+    $('farm-exp-txt').textContent = exp.toLocaleString('vi-VN');
+    $('farm-exp-rates').textContent = `+${fp.expPerMatch || 25} EXP/trận • +${fp.expPerWave || 5} EXP/wave • +${fp.expPerFarmUnit || 10} EXP/unit Farm`;
+
+    const levels = Array.isArray(fp.levels) ? [...fp.levels].sort((a, b) => a.level - b.level) : [];
+    const claimed = Array.isArray(player.claimedFarmLevels) ? player.claimedFarmLevels : [];
+    $('farm-levels-list').innerHTML = levels.length === 0
+      ? '<div class="text-xs text-slate-500 text-center py-4">Admin chưa thêm mốc Level nào.</div>'
+      : levels.map(m => {
+          const unlocked = exp >= Number(m.expRequired || 0);
+          const isClaimed = claimed.includes(Number(m.level));
+          const rw = [];
+          if (m.coins > 0) rw.push(`+${m.coins} 🪙`);
+          if (m.gems > 0) rw.push(`+${m.gems} 💎`);
+          if (m.unitId && UNIT_CATALOG[m.unitId]) rw.push(`${UNIT_CATALOG[m.unitId].icon} ${UNIT_CATALOG[m.unitId].name}`);
+          if (m.crateId) rw.push(`📦 ${m.crateId}`);
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border ${unlocked ? 'border-emerald-500/50' : 'border-slate-800'} text-xs">
+              <div>
+                <div class="font-black text-white">Lv.${m.level} <span class="text-[11px] text-slate-400">(Cần ${Number(m.expRequired || 0).toLocaleString('vi-VN')} EXP)</span></div>
+                <div class="text-emerald-300 font-bold">${rw.join(' • ') || 'Quà'}</div>
+              </div>
+              ${isClaimed
+                ? '<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 font-bold">✓ Đã nhận</span>'
+                : unlocked
+                  ? `<button data-claim-farm="${m.level}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">Nhận quà</button>`
+                  : '<span class="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-500 font-bold">🔒 Chưa đủ EXP</span>'}
+            </div>`;
+        }).join('');
+  }
+  $('btn-farm-open').addEventListener('click', () => { renderFarmModal(); $('farm-modal').classList.remove('hidden'); });
+  $('btn-close-farm').addEventListener('click', () => $('farm-modal').classList.add('hidden'));
+  $('farm-levels-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-claim-farm]');
+    if (!btn) return;
+    const lv = Number(btn.dataset.claimFarm);
+    const fp = window._farmPassConfig || {};
+    const m = (fp.levels || []).find(x => Number(x.level) === lv);
+    if (!m || (player.farmExp || 0) < Number(m.expRequired || 0)) return;
+    if (!Array.isArray(player.claimedFarmLevels)) player.claimedFarmLevels = [];
+    if (player.claimedFarmLevels.includes(lv)) return;
+    player.claimedFarmLevels.push(lv);
+    if (m.coins > 0) player.coins += Number(m.coins);
+    if (m.gems > 0) player.gems += Number(m.gems);
+    if (m.unitId && UNIT_CATALOG[m.unitId]) player.inventory.push({ uid: genUid(), unitId: m.unitId });
+    if (m.crateId) {
+      if (!Array.isArray(player.crates)) player.crates = [];
+      player.crates.push({ uid: genUid(), crateId: m.crateId });
+    }
+    saveGame(); updateHeader(); renderInventory(); renderCrateInventory(); renderFarmModal();
+    if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
+    showToast(`🌾 Đã nhận quà Bảng Farm Lv.${lv}!`);
   });
 
   function updateAbuseBannerUI() {
@@ -3232,29 +3551,52 @@
     el.classList.remove('hidden');
   }
 
+  function processAbuseEvent(ev) {
+    if (!ev || !ev.id) return;
+    if (ev.expiresAt && Date.now() > ev.expiresAt) return;
+    if (!Array.isArray(player.claimedAbuseIds)) player.claimedAbuseIds = [];
+    if (player.claimedAbuseIds.includes(ev.id)) return;
+
+    player.claimedAbuseIds.push(ev.id);
+    if (player.claimedAbuseIds.length > 100) player.claimedAbuseIds = player.claimedAbuseIds.slice(-80);
+    const got = [];
+    if (ev.coins > 0) { player.coins += Number(ev.coins); got.push(`+${Number(ev.coins).toLocaleString('vi-VN')} 🪙`); }
+    if (ev.gems > 0) { player.gems += Number(ev.gems); got.push(`+${Number(ev.gems).toLocaleString('vi-VN')} 💎`); }
+    if (ev.currencyId && ev.currencyAmt > 0) {
+      addCurrencyBalance(ev.currencyId, Number(ev.currencyAmt));
+      const cObj = CURRENCIES[ev.currencyId] || { icon: '🪙', name: ev.currencyId };
+      got.push(`+${Number(ev.currencyAmt).toLocaleString('vi-VN')} ${cObj.icon}`);
+    }
+    if (ev.unitId && UNIT_CATALOG[ev.unitId]) {
+      player.inventory.push({ uid: genUid(), unitId: ev.unitId });
+      got.push(`${UNIT_CATALOG[ev.unitId].icon} ${UNIT_CATALOG[ev.unitId].name}`);
+    }
+    saveGame(); updateHeader(); renderInventory();
+    if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
+    showToast(`⚡ ADMIN ABUSE: ${ev.message || ev.title || 'Quà toàn server!'} ${got.length ? '(' + got.join(', ') + ')' : ''}`);
+  }
+
   function initAdminLiveSync() {
     if (!marketDb) return;
-    let latestCustomUnits = {};
-    let latestDeletedUnits = {};
+    let latestCustomUnits = {}, latestDeletedUnits = {};
+    let latestCustomRar = {}, latestDeletedRar = {};
+    let latestCustomCurr = {}, latestDeletedCurr = {};
+    let latestCustomMaps = {}, latestDeletedMaps = {};
 
-    marketDb.ref('admin/customUnits').on('value', (snap) => {
-      latestCustomUnits = snap.val() || {};
-      rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits);
-      renderAdminCrates();
-    });
-    marketDb.ref('admin/deletedUnits').on('value', (snap) => {
-      latestDeletedUnits = snap.val() || {};
-      rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits);
-      renderAdminCrates();
-    });
-    marketDb.ref('admin/customCrates').on('value', (snap) => {
-      customCratesMap = snap.val() || {};
-      renderAdminCrates();
-    });
-    marketDb.ref('admin/deletedCrates').on('value', (snap) => {
-      deletedCratesMap = snap.val() || {};
-      renderAdminCrates();
-    });
+    marketDb.ref('admin/customUnits').on('value', s => { latestCustomUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); });
+    marketDb.ref('admin/deletedUnits').on('value', s => { latestDeletedUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); });
+    marketDb.ref('admin/customRarities').on('value', s => { latestCustomRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); });
+    marketDb.ref('admin/deletedRarities').on('value', s => { latestDeletedRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); });
+    marketDb.ref('admin/customCurrencies').on('value', s => { latestCustomCurr = s.val() || {}; rebuildCurrencies(latestCustomCurr, latestDeletedCurr); });
+    marketDb.ref('admin/deletedCurrencies').on('value', s => { latestDeletedCurr = s.val() || {}; rebuildCurrencies(latestCustomCurr, latestDeletedCurr); });
+    marketDb.ref('admin/customMaps').on('value', s => { latestCustomMaps = s.val() || {}; rebuildMaps(latestCustomMaps, latestDeletedMaps); });
+    marketDb.ref('admin/deletedMaps').on('value', s => { latestDeletedMaps = s.val() || {}; rebuildMaps(latestCustomMaps, latestDeletedMaps); });
+    marketDb.ref('admin/waveOverrides').on('value', s => { window._waveOverrides = s.val() || {}; });
+    marketDb.ref('admin/crateOverrides').on('value', s => { window._crateOverrides = s.val() || {}; renderAdminCrates(); });
+    marketDb.ref('admin/customCrates').on('value', s => { customCratesMap = s.val() || {}; renderAdminCrates(); renderCrateInventory(); });
+    marketDb.ref('admin/deletedCrates').on('value', s => { deletedCratesMap = s.val() || {}; renderAdminCrates(); });
+    marketDb.ref('admin/farmPass').on('value', s => { window._farmPassConfig = s.val() || null; updateFarmHeader(); });
+
     marketDb.ref('admin/serverState').on('value', (snap) => {
       const st = snap.val() || {};
       if (st.announcement && st.announcement.trim()) {
@@ -3274,22 +3616,11 @@
       const ev = snap.val();
       window._activeAbuseEvent = ev || null;
       updateAbuseBannerUI();
-      if (!ev || !ev.id) return;
-      if (ev.expiresAt && Date.now() > ev.expiresAt) return;
-      if (!Array.isArray(player.claimedAbuseIds)) player.claimedAbuseIds = [];
-      if (player.claimedAbuseIds.includes(ev.id)) return;
-
-      player.claimedAbuseIds.push(ev.id);
-      let got = [];
-      if (ev.coins > 0) { player.coins += Number(ev.coins); got.push(`+${Number(ev.coins).toLocaleString('vi-VN')} 🪙`); }
-      if (ev.gems > 0) { player.gems += Number(ev.gems); got.push(`+${Number(ev.gems).toLocaleString('vi-VN')} 💎`); }
-      if (ev.unitId && UNIT_CATALOG[ev.unitId]) {
-        player.inventory.push({ uid: genUid(), unitId: ev.unitId });
-        got.push(`${UNIT_CATALOG[ev.unitId].icon} ${UNIT_CATALOG[ev.unitId].name}`);
-      }
-      saveGame(); updateHeader(); renderInventory();
-      if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
-      showToast(`⚡ ADMIN ABUSE: ${ev.message || 'Quà toàn server!'} (${got.join(', ') || 'Buff đang bật!'})`);
+      processAbuseEvent(ev);
+    });
+    marketDb.ref('admin/abuseQueue').limitToLast(10).on('value', (snap) => {
+      const q = snap.val() || {};
+      Object.values(q).forEach(ev => processAbuseEvent(ev));
     });
     setInterval(updateAbuseBannerUI, 15000);
   }
@@ -3350,6 +3681,7 @@
     renderLobbyLoadout();
     renderInventory();
     renderGachaCatalog();
+    renderCrateInventory();
     initFirebaseMarket();
   };
 })();
