@@ -1105,6 +1105,10 @@
             if (m.rewardCustom) Object.entries(m.rewardCustom).forEach(([cid, amt]) => {
               if (Number(amt) > 0 && CURRENCIES[cid]) pts.push(`+${amt} ${CURRENCIES[cid].icon}`);
             });
+            if (m.rewardCrateId && Number(m.rewardCrateCount) > 0) {
+              const crCfg = typeof getCrateConfig === 'function' ? getCrateConfig(m.rewardCrateId) : null;
+              pts.push(`+${m.rewardCrateCount} ${(crCfg && crCfg.icon) || '📦'} ${(crCfg && crCfg.name) || m.rewardCrateId}`);
+            }
             return pts.length ? `<div class="mt-1 text-[10px] font-bold text-emerald-300">🏆 ${pts.join(' • ')}</div>` : '';
           })()}
         </button>
@@ -2033,6 +2037,14 @@
           customWon.push(`${CURRENCIES[cid].icon} +${val} ${CURRENCIES[cid].name}`);
         }
       });
+    }
+    if (won && match.map.rewardCrateId && Number(match.map.rewardCrateCount) > 0) {
+      if (!Array.isArray(player.crates)) player.crates = [];
+      const cCnt = Math.max(1, parseInt(match.map.rewardCrateCount, 10) || 1);
+      for (let i = 0; i < cCnt; i++) player.crates.push({ uid: genUid(), crateId: match.map.rewardCrateId });
+      const crCfg = typeof getCrateConfig === 'function' ? getCrateConfig(match.map.rewardCrateId) : null;
+      customWon.push(`${(crCfg && crCfg.icon) || '📦'} +${cCnt} ${(crCfg && crCfg.name) || match.map.rewardCrateId}`);
+      if (typeof renderCrateInventory === 'function') renderCrateInventory();
     }
     if (typeof awardFarmExp === 'function') {
       const fp = window._farmPassConfig || {};
@@ -3517,10 +3529,9 @@
   function renderAdminCrates() {
     document.querySelectorAll('[data-crate]').forEach(el => {
       const cid = el.dataset.crate;
-      if (deletedCratesMap && deletedCratesMap[cid]) el.classList.add('hidden');
-      else el.classList.remove('hidden');
-
       const ov = window._crateOverrides && window._crateOverrides[cid];
+      if ((deletedCratesMap && deletedCratesMap[cid]) || (ov && ov.hidden)) el.classList.add('hidden');
+      else el.classList.remove('hidden');
       if (ov) {
         const currObj = CURRENCIES[ov.currency || 'gem'] || { icon: '💎', name: 'KC' };
         const b1 = el.querySelector('button[id$="-1"]');
@@ -3535,7 +3546,7 @@
     const grid = $('gacha-banners-grid');
     if (!grid) return;
     Object.entries(customCratesMap || {}).forEach(([cid, cr]) => {
-      if (!cr || (deletedCratesMap && deletedCratesMap[cid])) return;
+      if (!cr || (deletedCratesMap && deletedCratesMap[cid]) || cr.hidden) return;
       const items = Array.isArray(cr.items) ? cr.items.filter(x => x && UNIT_CATALOG[x.unitId] && x.weight > 0) : [];
       const totalW = items.reduce((sum, x) => sum + Number(x.weight), 0) || 1;
       const currObj = CURRENCIES[cr.currency || 'gem'] || { icon: '💎', name: 'KC' };
@@ -3619,7 +3630,14 @@
           if (m.coins > 0) rw.push(`+${m.coins} 🪙`);
           if (m.gems > 0) rw.push(`+${m.gems} 💎`);
           if (m.unitId && UNIT_CATALOG[m.unitId]) rw.push(`${UNIT_CATALOG[m.unitId].icon} ${UNIT_CATALOG[m.unitId].name}`);
-          if (m.crateId) rw.push(`📦 ${m.crateId}`);
+          if (m.customCurrId && Number(m.customCurrAmt) > 0 && CURRENCIES[m.customCurrId]) {
+            rw.push(`+${Number(m.customCurrAmt).toLocaleString('vi-VN')} ${CURRENCIES[m.customCurrId].icon} ${CURRENCIES[m.customCurrId].name}`);
+          }
+          if (m.crateId) {
+            const crCnt = Math.max(1, parseInt(m.crateCount, 10) || 1);
+            const crCfg = typeof getCrateConfig === 'function' ? getCrateConfig(m.crateId) : null;
+            rw.push(`+${crCnt} ${(crCfg && crCfg.icon) || '📦'} ${(crCfg && crCfg.name) || m.crateId}`);
+          }
           return `
             <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border ${unlocked ? 'border-emerald-500/50' : 'border-slate-800'} text-xs">
               <div>
@@ -3649,9 +3667,13 @@
     if (m.coins > 0) player.coins += Number(m.coins);
     if (m.gems > 0) player.gems += Number(m.gems);
     if (m.unitId && UNIT_CATALOG[m.unitId]) player.inventory.push({ uid: genUid(), unitId: m.unitId });
+    if (m.customCurrId && Number(m.customCurrAmt) > 0) {
+      addCurrencyBalance(m.customCurrId, Number(m.customCurrAmt));
+    }
     if (m.crateId) {
       if (!Array.isArray(player.crates)) player.crates = [];
-      player.crates.push({ uid: genUid(), crateId: m.crateId });
+      const crCnt = Math.max(1, parseInt(m.crateCount, 10) || 1);
+      for (let i = 0; i < crCnt; i++) player.crates.push({ uid: genUid(), crateId: m.crateId });
     }
     saveGame(); updateHeader(); renderInventory(); renderCrateInventory(); renderFarmModal();
     if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
