@@ -2942,6 +2942,7 @@
 
     const units = Object.values(UNIT_CATALOG).filter(u => {
       if (!u) return false;
+      if (u.hideFromIndex) return false;
       if (crateUnitRates[u.id]) return true;
       if (u.isCustom && !u.allowStandardGacha) return false;
       if (u.rarity === 'exclusive' && u.id !== 've_dau_ty' && u.id !== 'quai_vat_ve_dau_ty') return false;
