@@ -3095,9 +3095,11 @@
     const units = Object.values(UNIT_CATALOG).filter(u => {
       if (!u) return false;
       if (u.hideFromIndex) return false;
+      if (u.rarity === 'common' || u.rarity === 'uncommon' || u.rarity === 'rare' || u.rarity === 'legendary' || u.rarity === 'mythic' || u.rarity === 'godly') return true;
       if (crateUnitRates[u.id]) return true;
-      if (u.isCustom && !u.allowStandardGacha) return false;
-      if (u.rarity === 'exclusive' && u.id !== 've_dau_ty' && u.id !== 'quai_vat_ve_dau_ty') return false;
+      if (u.isCustom && u.allowStandardGacha) return true;
+      if (u.id === 've_dau_ty' || u.id === 'quai_vat_ve_dau_ty') return true;
+      if (u.isCustom) return false;
       return true;
     }).sort((a, b) => getRar(b.rarity).order - getRar(a.rarity).order);
 
