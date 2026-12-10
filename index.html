@@ -482,36 +482,46 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-black text-emerald-300">🤝 Phòng Trade: <span id="trade-room-id" class="font-mono text-amber-300">---</span></h3>
-            <p class="text-[11px] text-slate-400">Mỗi khi thay đổi đồ trên bàn Trade, trạng thái Sẵn sàng của 2 bên sẽ tự đặt lại để chống lừa đảo.</p>
+            <p class="text-[11px] text-slate-400">Nhấn nút <b class="text-indigo-300">➕</b> ở góc bàn để chọn nhiều Unit/Crate. Di chuột vào vật phẩm để xem chỉ số chi tiết.</p>
           </div>
           <button id="btn-trade-leave" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-black text-xs">❌ Hủy / Rời Phòng</button>
         </div>
 
+        <!-- 5s Accept Countdown Banner -->
+        <div id="trade-countdown-box" class="hidden bg-gradient-to-r from-emerald-950/90 via-teal-950/90 to-emerald-950/90 border-2 border-emerald-400/70 rounded-2xl p-3.5 text-center space-y-2 shadow-lg">
+          <div class="flex items-center justify-center gap-2 text-sm font-black text-emerald-300">
+            <span>⏳ Cả 2 bên đã Chấp Nhận! Giao dịch hoàn tất sau</span>
+            <span id="trade-countdown-sec" class="px-2.5 py-0.5 rounded-lg bg-emerald-400 text-slate-950 text-base font-black">5s</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+            <div id="trade-countdown-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <div class="text-[11px] text-slate-300">Hủy Sẵn Sàng bất cứ lúc nào trước khi đếm ngược kết thúc để dừng giao dịch.</div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <!-- My Side -->
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span id="trade-me-name" class="font-black text-sm text-cyan-300">Bạn</span>
-              <span id="trade-me-ready-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-400">⏳ Đang chọn đồ</span>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="trade-me-name" class="font-black text-sm text-cyan-300">Bạn</span>
+                <span id="trade-me-ready-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-400">⏳ Đang chọn đồ</span>
+              </div>
+              <div class="relative min-h-[180px] bg-slate-900/80 border-2 border-slate-800 rounded-xl p-3">
+                <button type="button" id="btn-trade-open-picker" title="Thêm Unit / Crate lên bàn Trade" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black text-lg flex items-center justify-center shadow-lg transition z-10">➕</button>
+                <div id="trade-me-offer" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pr-10"></div>
+              </div>
             </div>
-            <div id="trade-me-offer" class="min-h-[84px] bg-slate-900/70 border border-slate-800 rounded-xl p-2.5 text-xs space-y-1"></div>
-            <div class="space-y-2 text-xs pt-1 border-t border-slate-800">
-              <div class="flex gap-1.5">
-                <select id="trade-add-unit" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-bold"></select>
-                <button type="button" id="btn-trade-add-unit" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black">+ Unit</button>
-              </div>
-              <div class="flex gap-1.5">
-                <select id="trade-add-crate" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-fuchsia-300 font-bold"></select>
-                <button type="button" id="btn-trade-add-crate" class="px-3 py-1.5 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-black">+ Crate</button>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <input id="trade-offer-coins" type="number" min="0" value="0" placeholder="Xu" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-amber-300 font-bold" />
-                <input id="trade-offer-gems" type="number" min="0" value="0" placeholder="KC" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-cyan-300 font-bold" />
-                <button type="button" id="btn-trade-set-curr" class="px-2 py-1.5 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-950 font-black">Đặt Xu/KC</button>
+
+            <div class="space-y-2.5 text-xs pt-2 border-t border-slate-800">
+              <div class="flex items-center gap-2">
+                <label for="trade-offer-gems" class="text-cyan-300 font-black whitespace-nowrap">💎 Gem Trade:</label>
+                <input id="trade-offer-gems" type="number" min="0" value="0" placeholder="Nhập số Gem..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-cyan-300 font-black" />
+                <button type="button" id="btn-trade-set-gems" class="px-3 py-1.5 rounded-xl bg-cyan-500/80 hover:bg-cyan-400 text-slate-950 font-black">Đặt Gem</button>
               </div>
               <div class="flex gap-2">
                 <button type="button" id="btn-trade-clear" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">🗑️ Xóa đồ</button>
-                <button type="button" id="btn-trade-ready" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">✅ Xác Nhận Sẵn Sàng</button>
+                <button type="button" id="btn-trade-ready" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">✅ Chấp Nhận (Accept)</button>
               </div>
             </div>
           </div>
@@ -523,12 +533,38 @@
                 <span id="trade-peer-name" class="font-black text-sm text-amber-300">Đang chờ đối phương...</span>
                 <span id="trade-peer-ready-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-400">⏳ Chờ</span>
               </div>
-              <div id="trade-peer-offer" class="min-h-[160px] bg-slate-900/70 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5"></div>
+              <div class="min-h-[180px] bg-slate-900/80 border-2 border-slate-800 rounded-xl p-3">
+                <div id="trade-peer-offer" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+              </div>
             </div>
-            <button type="button" id="btn-trade-complete" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-black text-sm shadow-lg">🤝 HOÀN TẤT GIAO DỊCH NGAY!</button>
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+              <span class="text-slate-400 font-bold">💎 Gem đối phương đặt:</span>
+              <span id="trade-peer-gems" class="text-cyan-300 font-black">0 💎</span>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- TTD-Style Trade Item Picker Modal -->
+      <div id="trade-picker-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-black text-indigo-300">🎒 Chọn Vật Phẩm Đem Trade</h3>
+              <p class="text-[11px] text-slate-400">Click vào Unit hoặc Crate để thêm lên bàn Trade (có thể chọn nhiều món). Di chuột để xem stat.</p>
+            </div>
+            <button type="button" id="btn-close-trade-picker" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">✓ Xong</button>
+          </div>
+          <div class="flex gap-2 border-b border-slate-800 pb-2">
+            <button type="button" id="tpick-tab-units" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 text-white font-black text-xs">🦸 Units (<span id="tpick-unit-cnt">0</span>)</button>
+            <button type="button" id="tpick-tab-crates" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-black text-xs">📦 Crates (<span id="tpick-crate-cnt">0</span>)</button>
+          </div>
+          <div id="trade-picker-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 overflow-y-auto pr-1 scrollbar-thin flex-1 min-h-[200px]"></div>
+        </div>
+      </div>
+
+      <!-- Floating Hover Stat Tooltip for Trade -->
+      <div id="trade-hover-tip" class="hidden fixed z-[130] pointer-events-none w-56 bg-slate-950/95 border-2 border-cyan-400/60 rounded-xl p-3 shadow-2xl text-xs space-y-1.5"></div>
     </section>
   </main>
 
@@ -4227,53 +4263,234 @@
   $('btn-chat-send').addEventListener('click', sendGlobalChat);
   $('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendGlobalChat(); });
 
-  // P2P TRADE SYSTEM
+  // P2P TRADE SYSTEM (TTD-STYLE)
   let activeTradeRoomId = '';
   let activeTradeRef = null;
   let activeTradeData = null;
   let tradeExecutedForRoom = '';
+  let tradePickerTab = 'units';
+  let tradeCountdownTimer = null;
+  let tradeCountdownSec = 0;
 
-  function renderTradeSelectors() {
-    const uSel = $('trade-add-unit'), cSel = $('trade-add-crate');
-    if (uSel) {
-      const myUnits = player.inventory.filter(it => it.uid !== 'u1' && !player.equipped.includes(it.uid) && UNIT_CATALOG[it.unitId]);
-      uSel.innerHTML = myUnits.length === 0
-        ? '<option value="">Không có unit trống</option>'
-        : myUnits.map(it => `<option value="${it.uid}">${UNIT_CATALOG[it.unitId].icon} ${escapeHtml(UNIT_CATALOG[it.unitId].name)}</option>`).join('');
+  function buildTradeUnitTooltipHtml(unitId) {
+    const u = UNIT_CATALOG[unitId];
+    if (!u) return `<div class="font-black text-white">${escapeHtml(unitId)}</div><div class="text-slate-400 text-[11px]">Không rõ chỉ số</div>`;
+    const rarObj = getRar(u.rarity);
+    const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / u.cd);
+    const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
+    const cd5 = +(u.cd * Math.pow(0.88, 4)).toFixed(2);
+    const dpsMax = u.farmMax > 0 ? 0 : Math.round(dmg5 / cd5);
+    return `
+      <div class="flex items-center gap-2 border-b border-slate-800 pb-1.5">
+        <span class="text-xl">${u.icon}</span>
+        <div class="min-w-0">
+          <div class="font-black text-white truncate">${escapeHtml(u.name)}</div>
+          <div class="text-[10px] font-bold text-amber-300">${rarObj.label}</div>
+        </div>
+      </div>
+      <div class="space-y-0.5 text-[11px]">
+        ${u.farmMax > 0
+          ? `<div class="flex justify-between"><span class="text-slate-400">💵 Farm:</span><span class="text-emerald-300 font-black">$${u.farmMin} - $${u.farmMax}/wave</span></div>`
+          : `<div class="flex justify-between"><span class="text-slate-400">⚔️ DPS:</span><span class="text-rose-300 font-black">${dps1.toLocaleString('vi-VN')} - ${dpsMax.toLocaleString('vi-VN')}</span></div>
+             <div class="flex justify-between"><span class="text-slate-400">⏱️ CD:</span><span class="text-sky-300 font-black">${u.cd}s - ${cd5}s</span></div>`
+        }
+        <div class="flex justify-between"><span class="text-slate-400">🎯 Range:</span><span class="text-white font-bold">${u.range}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">💥 AOE:</span><span class="${u.aoe > 0 ? 'text-orange-300 font-bold' : 'text-slate-500'}">${u.aoe > 0 ? `Có (${u.aoe})` : 'Không'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">❄️ Slow:</span><span class="${u.slow > 0 ? 'text-sky-300 font-bold' : 'text-slate-500'}">${u.slow > 0 ? `${Math.round(u.slow * 100)}%` : 'Không'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">🛡️ Chống Stun:</span><span class="${u.antiStun ? 'text-cyan-300 font-black' : 'text-slate-500'}">${u.antiStun ? 'Có' : 'Không'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">💵 Đặt:</span><span class="text-emerald-300 font-bold">$${u.cost}</span></div>
+      </div>`;
+  }
+
+  function buildTradeCrateTooltipHtml(cid) {
+    const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(cid) : null) || { icon: '📦', name: cid, desc: '' };
+    const poolCount = Array.isArray(cfg.pool) ? cfg.pool.length : 0;
+    return `
+      <div class="flex items-center gap-2 border-b border-slate-800 pb-1.5">
+        <span class="text-xl">${cfg.icon || '📦'}</span>
+        <div class="min-w-0">
+          <div class="font-black text-fuchsia-300 truncate">${escapeHtml(cfg.name || cid)}</div>
+          <div class="text-[10px] font-bold text-slate-400">Hòm Vật Phẩm (Crate)</div>
+        </div>
+      </div>
+      <div class="text-[11px] text-slate-300">${cfg.desc ? escapeHtml(cfg.desc) : (poolCount > 0 ? `Chứa ${poolCount} loại Unit ngẫu nhiên.` : 'Hòm mở thưởng Unit.')}</div>`;
+  }
+
+  function positionTradeTip(e) {
+    const tip = $('trade-hover-tip');
+    if (!tip || tip.classList.contains('hidden')) return;
+    const pad = 14;
+    let x = e.clientX + pad;
+    let y = e.clientY + pad;
+    const w = tip.offsetWidth || 224;
+    const h = tip.offsetHeight || 160;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
+    if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    const el = e.target.closest('[data-trade-tip]');
+    const tip = $('trade-hover-tip');
+    if (!tip) return;
+    if (!el) {
+      tip.classList.add('hidden');
+      return;
     }
-    if (cSel) {
-      const grouped = {};
-      (player.crates || []).forEach(c => { grouped[c.crateId] = (grouped[c.crateId] || 0) + 1; });
-      const keys = Object.keys(grouped);
-      cSel.innerHTML = keys.length === 0
-        ? '<option value="">Không có Crate</option>'
-        : keys.map(cid => {
-            const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(cid) : null) || { name: cid, icon: '📦' };
-            return `<option value="${cid}">${cfg.icon || '📦'} ${escapeHtml(cfg.name || cid)} (x${grouped[cid]})</option>`;
-          }).join('');
+    const raw = el.dataset.tradeTip || '';
+    if (tip.dataset.curTip !== raw) {
+      tip.dataset.curTip = raw;
+      const idx = raw.indexOf(':');
+      const kind = idx !== -1 ? raw.slice(0, idx) : '';
+      const id = idx !== -1 ? raw.slice(idx + 1) : '';
+      tip.innerHTML = kind === 'unit' ? buildTradeUnitTooltipHtml(id) : buildTradeCrateTooltipHtml(id);
+    }
+    tip.classList.remove('hidden');
+    positionTradeTip(e);
+  });
+
+  function getMyTradeOffer() {
+    if (!activeTradeData) return { coins: 0, gems: 0, units: [], crates: [] };
+    const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
+    return (activeTradeData[myKey] && activeTradeData[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
+  }
+
+  function renderTradePickerGrid() {
+    const grid = $('trade-picker-grid');
+    if (!grid) return;
+    const myOffer = getMyTradeOffer();
+    const offeredUids = new Set((myOffer.units || []).map(u => u.uid));
+    const availUnits = player.inventory.filter(it => it.uid !== 'u1' && !player.equipped.includes(it.uid) && UNIT_CATALOG[it.unitId]);
+
+    const groupedCrates = {};
+    (player.crates || []).forEach(c => { groupedCrates[c.crateId] = (groupedCrates[c.crateId] || 0) + 1; });
+    const offeredCrateCounts = {};
+    (myOffer.crates || []).forEach(cid => { offeredCrateCounts[cid] = (offeredCrateCounts[cid] || 0) + 1; });
+
+    if ($('tpick-unit-cnt')) $('tpick-unit-cnt').textContent = availUnits.length;
+    if ($('tpick-crate-cnt')) $('tpick-crate-cnt').textContent = (player.crates || []).length;
+
+    $('tpick-tab-units').className = `px-3.5 py-1.5 rounded-xl font-black text-xs ${tradePickerTab === 'units' ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+    $('tpick-tab-crates').className = `px-3.5 py-1.5 rounded-xl font-black text-xs ${tradePickerTab === 'crates' ? 'bg-fuchsia-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+
+    if (tradePickerTab === 'units') {
+      if (availUnits.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 text-center py-8">Không có Unit trống nào để Trade (bạn cần gỡ trang bị hoặc không thể trade Unit khởi đầu).</div>';
+        return;
+      }
+      grid.innerHTML = availUnits.map(it => {
+        const u = UNIT_CATALOG[it.unitId];
+        const onTable = offeredUids.has(it.uid);
+        return `
+          <button type="button" data-pick-unit="${escapeHtml(it.uid)}" data-trade-tip="unit:${escapeHtml(it.unitId)}"
+            class="relative p-2.5 rounded-xl border-2 rarity-${u.rarity} flex flex-col items-center justify-center gap-1 text-center transition hover:scale-[1.03] ${onTable ? 'opacity-45 ring-2 ring-emerald-400' : ''}">
+            ${onTable ? '<span class="absolute top-1 right-1 text-[10px] bg-emerald-500 text-slate-950 font-black px-1 rounded">✓</span>' : ''}
+            <span class="text-3xl leading-none">${u.icon}</span>
+            <span class="text-[11px] font-black text-white w-full truncate">${escapeHtml(u.name)}</span>
+            <span class="text-[9px] font-bold text-slate-300">${getRar(u.rarity).label}</span>
+          </button>`;
+      }).join('');
+    } else {
+      const cKeys = Object.keys(groupedCrates);
+      if (cKeys.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 text-center py-8">Bạn chưa có Crate nào trong kho.</div>';
+        return;
+      }
+      grid.innerHTML = cKeys.map(cid => {
+        const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(cid) : null) || { icon: '📦', name: cid };
+        const total = groupedCrates[cid] || 0;
+        const used = offeredCrateCounts[cid] || 0;
+        const rem = Math.max(0, total - used);
+        return `
+          <button type="button" data-pick-crate="${escapeHtml(cid)}" data-trade-tip="crate:${escapeHtml(cid)}"
+            class="relative p-2.5 rounded-xl border-2 border-fuchsia-500/60 bg-fuchsia-950/30 flex flex-col items-center justify-center gap-1 text-center transition hover:scale-[1.03] ${rem === 0 ? 'opacity-45' : ''}">
+            <span class="absolute top-1 right-1 text-[10px] bg-slate-900/90 text-fuchsia-300 font-black px-1.5 rounded">x${rem}</span>
+            <span class="text-3xl leading-none">${cfg.icon || '📦'}</span>
+            <span class="text-[11px] font-black text-fuchsia-200 w-full truncate">${escapeHtml(cfg.name || cid)}</span>
+            <span class="text-[9px] text-slate-400">Đã đặt: ${used}</span>
+          </button>`;
+      }).join('');
     }
   }
 
-  function formatTradeOfferHtml(offer) {
-    if (!offer) return '<div class="text-slate-500">Chưa đặt gì.</div>';
-    const lines = [];
-    if (offer.coins > 0) lines.push(`<div class="text-amber-300 font-bold">🪙 ${Number(offer.coins).toLocaleString('vi-VN')} Xu</div>`);
-    if (offer.gems > 0) lines.push(`<div class="text-cyan-300 font-bold">💎 ${Number(offer.gems).toLocaleString('vi-VN')} Kim Cương</div>`);
-    (offer.units || []).forEach(u => {
-      const uc = UNIT_CATALOG[u.unitId] || { icon: '🧬', name: u.unitId };
-      lines.push(`<div class="text-white font-bold">${uc.icon} ${escapeHtml(uc.name)}</div>`);
+  function renderTradeSelectors() {
+    renderTradePickerGrid();
+  }
+
+  function formatTradeOfferGridHtml(offer, isMine) {
+    if (!offer) return '<div class="col-span-full text-xs text-slate-500 py-6 text-center">Chưa đặt gì.</div>';
+    const cards = [];
+    (offer.units || []).forEach((u, idx) => {
+      const uc = UNIT_CATALOG[u.unitId] || { icon: '🧬', name: u.unitId, rarity: 'common' };
+      cards.push(`
+        <div ${isMine ? `data-remove-unit="${escapeHtml(u.uid)}" title="Click để bỏ khỏi bàn Trade"` : ''} data-trade-tip="unit:${escapeHtml(u.unitId)}"
+          class="relative p-2 rounded-xl border-2 rarity-${uc.rarity || 'common'} flex flex-col items-center justify-center gap-1 text-center ${isMine ? 'cursor-pointer hover:brightness-110' : ''}">
+          ${isMine ? '<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">✕</span>' : ''}
+          <span class="text-2xl leading-none">${uc.icon}</span>
+          <span class="text-[10px] font-black text-white w-full truncate">${escapeHtml(uc.name)}</span>
+        </div>`);
     });
-    (offer.crates || []).forEach(cid => {
+    (offer.crates || []).forEach((cid, idx) => {
       const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(cid) : null) || { icon: '📦', name: cid };
-      lines.push(`<div class="text-fuchsia-300 font-bold">${cfg.icon || '📦'} ${escapeHtml(cfg.name || cid)}</div>`);
+      cards.push(`
+        <div ${isMine ? `data-remove-crate-idx="${idx}" title="Click để bỏ khỏi bàn Trade"` : ''} data-trade-tip="crate:${escapeHtml(cid)}"
+          class="relative p-2 rounded-xl border-2 border-fuchsia-500/60 bg-fuchsia-950/35 flex flex-col items-center justify-center gap-1 text-center ${isMine ? 'cursor-pointer hover:brightness-110' : ''}">
+          ${isMine ? '<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">✕</span>' : ''}
+          <span class="text-2xl leading-none">${cfg.icon || '📦'}</span>
+          <span class="text-[10px] font-black text-fuchsia-200 w-full truncate">${escapeHtml(cfg.name || cid)}</span>
+        </div>`);
     });
-    return lines.length ? lines.join('') : '<div class="text-slate-500">Chưa đặt gì.</div>';
+    if (cards.length === 0 && !(offer.gems > 0)) {
+      return '<div class="col-span-full text-xs text-slate-500 py-6 text-center">Chưa đặt vật phẩm nào.</div>';
+    }
+    if (cards.length === 0 && offer.gems > 0) {
+      return `<div class="col-span-full flex items-center justify-center py-6"><span class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-black text-xs">💎 ${Number(offer.gems).toLocaleString('vi-VN')} Kim Cương</span></div>`;
+    }
+    return cards.join('');
+  }
+
+  function stopTradeCountdown() {
+    if (tradeCountdownTimer) {
+      clearInterval(tradeCountdownTimer);
+      tradeCountdownTimer = null;
+    }
+    tradeCountdownSec = 0;
+    const box = $('trade-countdown-box');
+    if (box) box.classList.add('hidden');
+  }
+
+  function startTradeCountdown() {
+    if (tradeCountdownTimer) return;
+    tradeCountdownSec = 5;
+    const box = $('trade-countdown-box');
+    const secEl = $('trade-countdown-sec');
+    const barEl = $('trade-countdown-bar');
+    if (box) box.classList.remove('hidden');
+    if (secEl) secEl.textContent = '5s';
+    if (barEl) barEl.style.width = '100%';
+
+    tradeCountdownTimer = setInterval(() => {
+      tradeCountdownSec -= 1;
+      if (tradeCountdownSec <= 0) {
+        stopTradeCountdown();
+        if (activeTradeRef) {
+          activeTradeRef.child('status').transaction(cur => cur === 'open' ? 'completed' : undefined);
+        }
+        return;
+      }
+      if (secEl) secEl.textContent = tradeCountdownSec + 's';
+      if (barEl) barEl.style.width = Math.max(0, (tradeCountdownSec / 5) * 100) + '%';
+    }, 1000);
   }
 
   function leaveTradeRoomUI() {
+    stopTradeCountdown();
     if (activeTradeRef) { activeTradeRef.off(); activeTradeRef = null; }
     activeTradeRoomId = '';
     activeTradeData = null;
+    $('trade-picker-modal').classList.add('hidden');
+    $('trade-hover-tip').classList.add('hidden');
     $('trade-room').classList.add('hidden');
     $('trade-lobby').classList.remove('hidden');
   }
@@ -4281,12 +4498,12 @@
   function executeTradeSwap(room) {
     if (!room || tradeExecutedForRoom === activeTradeRoomId) return;
     tradeExecutedForRoom = activeTradeRoomId;
+    stopTradeCountdown();
     const myKey = (room.sideA && room.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
     const peerKey = myKey === 'sideA' ? 'sideB' : 'sideA';
     const myOffer = (room[myKey] && room[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
     const peerOffer = (room[peerKey] && room[peerKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
 
-    // Deduct my offered items & add peer offered items
     player.coins = Math.max(0, player.coins - (Number(myOffer.coins) || 0) + (Number(peerOffer.coins) || 0));
     player.gems = Math.max(0, player.gems - (Number(myOffer.gems) || 0) + (Number(peerOffer.gems) || 0));
     (myOffer.units || []).forEach(u => {
@@ -4314,12 +4531,13 @@
   function enterTradeRoom(rid) {
     if (!marketDb) return showToast('Chưa kết nối Firebase!');
     if (activeTradeRef) activeTradeRef.off();
+    stopTradeCountdown();
     activeTradeRoomId = rid;
     tradeExecutedForRoom = '';
     $('trade-room-id').textContent = rid;
+    $('trade-offer-gems').value = 0;
     $('trade-lobby').classList.add('hidden');
     $('trade-room').classList.remove('hidden');
-    renderTradeSelectors();
 
     activeTradeRef = marketDb.ref('trades/' + rid);
     activeTradeRef.on('value', (snap) => {
@@ -4339,23 +4557,38 @@
       const peer = isA ? room.sideB : room.sideA;
 
       $('trade-me-name').textContent = (me && me.name) || 'Bạn';
-      $('trade-me-offer').innerHTML = formatTradeOfferHtml(me && me.offer);
-      $('trade-me-ready-badge').textContent = (me && me.ready) ? '✅ Đã Sẵn Sàng' : '⏳ Đang chọn đồ';
+      $('trade-me-offer').innerHTML = formatTradeOfferGridHtml(me && me.offer, true);
+      if (me && me.offer && document.activeElement !== $('trade-offer-gems')) {
+        $('trade-offer-gems').value = Number(me.offer.gems || 0);
+      }
+      $('trade-me-ready-badge').textContent = (me && me.ready) ? '✅ Đã Chấp Nhận' : '⏳ Đang chọn đồ';
       $('trade-me-ready-badge').className = `px-2.5 py-0.5 rounded-full text-[11px] font-black ${(me && me.ready) ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}`;
+      $('btn-trade-ready').textContent = (me && me.ready) ? '❌ Hủy Chấp Nhận' : '✅ Chấp Nhận (Accept)';
+      $('btn-trade-ready').className = (me && me.ready)
+        ? 'flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm'
+        : 'flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm';
 
       if (peer && peer.id) {
         $('trade-peer-name').textContent = peer.name || 'Đối phương';
-        $('trade-peer-offer').innerHTML = formatTradeOfferHtml(peer.offer);
-        $('trade-peer-ready-badge').textContent = peer.ready ? '✅ Đã Sẵn Sàng' : '⏳ Đang chọn đồ';
+        $('trade-peer-offer').innerHTML = formatTradeOfferGridHtml(peer.offer, false);
+        $('trade-peer-gems').textContent = `${Number((peer.offer && peer.offer.gems) || 0).toLocaleString('vi-VN')} 💎`;
+        $('trade-peer-ready-badge').textContent = peer.ready ? '✅ Đã Chấp Nhận' : '⏳ Đang chọn đồ';
         $('trade-peer-ready-badge').className = `px-2.5 py-0.5 rounded-full text-[11px] font-black ${peer.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}`;
       } else {
         $('trade-peer-name').textContent = 'Đang chờ đối phương vào phòng...';
-        $('trade-peer-offer').innerHTML = '<div class="text-slate-500">Chưa có người vào.</div>';
+        $('trade-peer-offer').innerHTML = '<div class="col-span-full text-xs text-slate-500 py-6 text-center">Chưa có người vào.</div>';
+        $('trade-peer-gems').textContent = '0 💎';
         $('trade-peer-ready-badge').textContent = '⏳ Chờ';
+        $('trade-peer-ready-badge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-400';
+      }
+
+      if (!$('trade-picker-modal').classList.contains('hidden')) {
+        renderTradePickerGrid();
       }
 
       const bothReady = !!(me && me.ready && peer && peer.id && peer.ready);
-      $('btn-trade-complete').classList.toggle('hidden', !bothReady);
+      if (bothReady) startTradeCountdown();
+      else stopTradeCountdown();
     });
   }
 
@@ -4363,7 +4596,8 @@
     if (!activeTradeRef || !activeTradeData) return;
     const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
     const curOffer = JSON.parse(JSON.stringify((activeTradeData[myKey] && activeTradeData[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] }));
-    mutator(curOffer);
+    const changed = mutator(curOffer);
+    if (changed === false) return;
     activeTradeRef.update({
       [`${myKey}/offer`]: curOffer,
       'sideA/ready': false,
@@ -4408,35 +4642,88 @@
     if (activeTradeRef) activeTradeRef.update({ status: 'cancelled' }).catch(() => {});
     leaveTradeRoomUI();
   });
-  $('btn-trade-add-unit').addEventListener('click', () => {
-    const uid = $('trade-add-unit').value;
-    if (!uid) return;
-    const it = player.inventory.find(x => x.uid === uid);
-    if (!it) return;
-    updateMyTradeOffer(o => {
-      if (!o.units) o.units = [];
-      if (o.units.some(x => x.uid === uid)) return showToast('Unit này đã có trên bàn Trade!');
-      o.units.push({ uid: it.uid, unitId: it.unitId });
-    });
+
+  // Corner "+" opens Picker Modal
+  $('btn-trade-open-picker').addEventListener('click', () => {
+    renderTradePickerGrid();
+    $('trade-picker-modal').classList.remove('hidden');
   });
-  $('btn-trade-add-crate').addEventListener('click', () => {
-    const cid = $('trade-add-crate').value;
-    if (!cid) return;
-    const ownedCnt = (player.crates || []).filter(c => c.crateId === cid).length;
-    updateMyTradeOffer(o => {
-      if (!o.crates) o.crates = [];
-      const curCnt = o.crates.filter(x => x === cid).length;
-      if (curCnt >= ownedCnt) return showToast('Bạn đã đặt hết số Crate loại này!');
-      o.crates.push(cid);
-    });
+  $('btn-close-trade-picker').addEventListener('click', () => {
+    $('trade-picker-modal').classList.add('hidden');
+    $('trade-hover-tip').classList.add('hidden');
   });
-  $('btn-trade-set-curr').addEventListener('click', () => {
-    const c = Math.max(0, parseInt($('trade-offer-coins').value, 10) || 0);
+  $('tpick-tab-units').addEventListener('click', () => { tradePickerTab = 'units'; renderTradePickerGrid(); });
+  $('tpick-tab-crates').addEventListener('click', () => { tradePickerTab = 'crates'; renderTradePickerGrid(); });
+
+  $('trade-picker-grid').addEventListener('click', (e) => {
+    const uBtn = e.target.closest('[data-pick-unit]');
+    if (uBtn) {
+      const uid = uBtn.dataset.pickUnit;
+      const it = player.inventory.find(x => x.uid === uid);
+      if (!it) return;
+      updateMyTradeOffer(o => {
+        if (!o.units) o.units = [];
+        if (o.units.some(x => x.uid === uid)) {
+          showToast('Unit này đã có trên bàn Trade!');
+          return false;
+        }
+        o.units.push({ uid: it.uid, unitId: it.unitId });
+      });
+      return;
+    }
+    const cBtn = e.target.closest('[data-pick-crate]');
+    if (cBtn) {
+      const cid = cBtn.dataset.pickCrate;
+      const ownedCnt = (player.crates || []).filter(c => c.crateId === cid).length;
+      updateMyTradeOffer(o => {
+        if (!o.crates) o.crates = [];
+        const curCnt = o.crates.filter(x => x === cid).length;
+        if (curCnt >= ownedCnt) {
+          showToast('Bạn đã đặt hết số Crate loại này!');
+          return false;
+        }
+        o.crates.push(cid);
+      });
+    }
+  });
+
+  // Click an item on My Offer table to remove it
+  $('trade-me-offer').addEventListener('click', (e) => {
+    const ru = e.target.closest('[data-remove-unit]');
+    if (ru) {
+      const uid = ru.dataset.removeUnit;
+      updateMyTradeOffer(o => {
+        o.units = (o.units || []).filter(x => x.uid !== uid);
+      });
+      $('trade-hover-tip').classList.add('hidden');
+      return;
+    }
+    const rc = e.target.closest('[data-remove-crate-idx]');
+    if (rc) {
+      const idx = parseInt(rc.dataset.removeCrateIdx, 10);
+      updateMyTradeOffer(o => {
+        if (Array.isArray(o.crates) && idx >= 0 && idx < o.crates.length) {
+          o.crates.splice(idx, 1);
+        }
+      });
+      $('trade-hover-tip').classList.add('hidden');
+    }
+  });
+
+  function applyTradeGems() {
     const g = Math.max(0, parseInt($('trade-offer-gems').value, 10) || 0);
-    if (c > player.coins || g > player.gems) return showToast('Bạn không đủ Xu hoặc Kim Cương!');
-    updateMyTradeOffer(o => { o.coins = c; o.gems = g; });
-  });
+    if (g > player.gems) {
+      showToast('Bạn không đủ Kim Cương!');
+      $('trade-offer-gems').value = player.gems;
+      return;
+    }
+    updateMyTradeOffer(o => { o.coins = 0; o.gems = g; });
+  }
+  $('btn-trade-set-gems').addEventListener('click', applyTradeGems);
+  $('trade-offer-gems').addEventListener('change', applyTradeGems);
+
   $('btn-trade-clear').addEventListener('click', () => {
+    $('trade-offer-gems').value = 0;
     updateMyTradeOffer(o => { o.coins = 0; o.gems = 0; o.units = []; o.crates = []; });
   });
   $('btn-trade-ready').addEventListener('click', () => {
@@ -4444,10 +4731,6 @@
     const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
     const curReady = !!(activeTradeData[myKey] && activeTradeData[myKey].ready);
     activeTradeRef.child(myKey + '/ready').set(!curReady);
-  });
-  $('btn-trade-complete').addEventListener('click', () => {
-    if (!activeTradeRef) return;
-    activeTradeRef.child('status').transaction(cur => cur === 'open' ? 'completed' : undefined);
   });
 
   $('btn-giftcode-open').addEventListener('click', () => {
