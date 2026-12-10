@@ -107,8 +107,14 @@
       <button id="btn-giftcode-open" class="h-9 px-2.5 rounded-lg bg-fuchsia-600/80 hover:bg-fuchsia-500 border border-fuchsia-400/50 flex items-center justify-center text-xs font-bold text-white transition" title="Nhập Giftcode">
         🎁 Code
       </button>
-      <button id="btn-save-open" class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 transition" title="Lưu / Khôi phục dữ liệu">
-        💾 Lưu
+      <div id="hdr-user-wrap" class="hidden items-center gap-1.5">
+        <span id="hdr-username" class="h-9 px-2.5 rounded-lg bg-indigo-950/80 border border-indigo-500/40 flex items-center text-xs font-black text-indigo-200">👤 Tài khoản</span>
+        <button id="btn-logout" class="h-9 px-2.5 rounded-lg bg-rose-900/60 hover:bg-rose-700 border border-rose-500/40 flex items-center justify-center text-xs font-bold text-rose-200 transition" title="Đăng xuất tài khoản">
+          🚪 Đăng xuất
+        </button>
+      </div>
+      <button id="btn-login-open" class="h-9 px-2.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 flex items-center justify-center text-xs font-bold text-white transition" title="Đăng nhập / Đăng ký">
+        🔑 Đăng nhập
       </button>
       <button id="btn-mute" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base transition" title="Bật/Tắt âm thanh">
         🔊
@@ -373,7 +379,13 @@
           </div>
 
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">📤 Đăng Bán Unit</h3>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">📤 Đăng Bán Lên Chợ</h3>
+              <select id="market-sell-type" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-cyan-300">
+                <option value="unit">🧬 Bán Unit</option>
+                <option value="crate">📦 Bán Crate</option>
+              </select>
+            </div>
             <div class="space-y-2">
               <select id="market-sell-unit" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-200"></select>
               <div class="flex items-center gap-2">
@@ -403,7 +415,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <input id="market-search" type="text" placeholder="Tìm tên unit..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 w-36 focus:outline-none focus:border-cyan-400" />
               <select id="market-filter-rarity" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200">
-                <option value="all">Tất cả bậc</option>
+                <option value="all">Tất cả</option>
+                <option value="crate">📦 Chỉ Crate</option>
                 <option value="exclusive">Exclusive</option>
                 <option value="super_secret">Super Secret</option>
                 <option value="secret">Secret</option>
@@ -592,20 +605,39 @@
     </div>
   </div>
 
-  <!-- SAVE / LOAD MODAL -->
-  <div id="save-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 flex flex-col gap-3 shadow-2xl animate-pop">
+  <!-- ACCOUNT AUTH MODAL (LOGIN / REGISTER / MIGRATE) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-3xl max-w-md w-full p-6 flex flex-col gap-4 shadow-2xl animate-pop">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-emerald-300">💾 LƯU & KHÔI PHỤC DỮ LIỆU</h3>
-        <button id="btn-close-save" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Đóng</button>
+        <h3 id="auth-title" class="text-lg font-black text-indigo-300">🔑 TÀI KHOẢN 9A11 TD</h3>
+        <button id="btn-close-auth" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Đóng</button>
       </div>
-      <p class="text-xs text-slate-400">Dữ liệu tự động lưu vào trình duyệt. Nếu trình duyệt chặn lưu tự động, bạn có thể Copy mã lưu dưới đây để nạp lại bất cứ lúc nào:</p>
-      <textarea id="save-code-box" rows="3" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-mono text-amber-200 focus:outline-none"></textarea>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="btn-copy-save" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition">📋 Copy Mã Lưu</button>
-        <button id="btn-import-save" class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">📥 Nạp Mã Lưu</button>
+      <p id="auth-subtitle" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div id="auth-mode-tabs" class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button type="button" id="tab-auth-login" class="py-2 rounded-lg text-xs font-black bg-indigo-500 text-white">Đăng Nhập</button>
+        <button type="button" id="tab-auth-register" class="py-2 rounded-lg text-xs font-black text-slate-400 hover:text-white">Đăng Ký Mới</button>
       </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-bold text-slate-300">Tên tài khoản</label>
+          <input id="auth-username" type="text" maxlength="24" autocomplete="username" placeholder="vd: minh9a11 (viết liền không dấu)" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold focus:outline-none focus:border-indigo-400" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-300">Mật khẩu</label>
+          <input id="auth-password" type="password" maxlength="40" autocomplete="current-password" placeholder="Nhập mật khẩu..." class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold focus:outline-none focus:border-indigo-400" />
+        </div>
+      </div>
+      <button id="btn-auth-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-slate-950 font-black text-sm transition">Đăng Nhập</button>
+      <button id="btn-auth-switch-login" type="button" class="hidden text-xs font-bold text-cyan-300 hover:underline text-center">Đã có tài khoản trước đó? Chuyển sang Đăng Nhập</button>
     </div>
+  </div>
+
+  <!-- BANNED OVERLAY -->
+  <div id="banned-overlay" class="hidden fixed inset-0 z-[60] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center gap-4">
+    <div class="text-6xl">🚫</div>
+    <h2 class="text-2xl font-black text-rose-400">TÀI KHOẢN ĐÃ BỊ KHÓA</h2>
+    <p id="banned-reason-txt" class="text-sm text-slate-300 max-w-md">Tài khoản của bạn đã bị Owner khóa.</p>
+    <button id="btn-ban-logout" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-white">🚪 Đăng xuất tài khoản khác</button>
   </div>
 
   <!-- FARM PASS MODAL -->
@@ -1014,9 +1046,9 @@
   }
   function applySaveObject(parsed) {
     if (parsed && Array.isArray(parsed.inventory)) {
-      const validInv = parsed.inventory.filter(it => it && UNIT_CATALOG[it.unitId]);
+      const validInv = parsed.inventory.filter(it => it && it.unitId);
       if (validInv.length > 0) {
-        player = { ...player, ...parsed, inventory: validInv };
+        player = { ...createDefaultPlayer(), ...parsed, inventory: validInv };
         player.equipped = (player.equipped || []).filter(uid => player.inventory.some(x => x.uid === uid));
         if (player.equipped.length === 0) player.equipped = [player.inventory[0].uid];
         return true;
@@ -1024,6 +1056,23 @@
     }
     return false;
   }
+  function createDefaultPlayer() {
+    return {
+      coins: 500, gems: 0, autoSell: false,
+      inventory: [{ uid: 'u1', unitId: 'lam' }],
+      equipped: ['u1'],
+      selectedMap: 'classroom', selectedDiff: 'easy',
+      sellerId: 'u_' + Math.random().toString(36).slice(2, 10),
+      playerName: 'Chiến Binh 9A11',
+      claimedAbuseIds: [], redeemedCodes: [],
+      crates: [], customCurrencies: {}, farmExp: 0, claimedFarmLevels: []
+    };
+  }
+  const AUTH_SESSION_KEY = '9a11_auth_user_v1';
+  let currentAuthUser = '';
+  let _suppressCloudSave = false;
+  let _lastAdminSyncAt = 0;
+
   function loadSave() {
     try {
       const raw = readStorageRaw();
@@ -1037,6 +1086,12 @@
     try { localStorage.setItem(SAVE_KEY, str); } catch (e) {}
     try { sessionStorage.setItem(SAVE_KEY, str); } catch (e) {}
     try { window.name = '9A11TD_R1:' + str; } catch (e) {}
+    if (currentAuthUser && marketDb && !_suppressCloudSave) {
+      marketDb.ref('users/' + currentAuthUser).update({
+        saveData: JSON.parse(str),
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
   }
 
   function genUid() {
@@ -3044,49 +3099,167 @@
     if (e.key === 'Enter') execCheat();
   });
 
-  $('btn-save-open').addEventListener('click', () => {
-    try {
-      $('save-code-box').value = btoa(unescape(encodeURIComponent(JSON.stringify(player))));
-    } catch (e) {
-      $('save-code-box').value = JSON.stringify(player);
+  let authMode = 'login'; // 'login' | 'register' | 'migrate'
+  let userRefBound = null;
+
+  function updateAuthHeaderUI() {
+    if (currentAuthUser) {
+      $('hdr-user-wrap').classList.remove('hidden');
+      $('hdr-user-wrap').classList.add('flex');
+      $('hdr-username').textContent = '👤 ' + currentAuthUser;
+      $('btn-login-open').classList.add('hidden');
+    } else {
+      $('hdr-user-wrap').classList.add('hidden');
+      $('hdr-user-wrap').classList.remove('flex');
+      $('btn-login-open').classList.remove('hidden');
     }
-    $('save-modal').classList.remove('hidden');
-  });
-  $('btn-close-save').addEventListener('click', () => $('save-modal').classList.add('hidden'));
-  $('btn-copy-save').addEventListener('click', () => {
-    const box = $('save-code-box');
-    box.select();
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value);
-      else document.execCommand('copy');
-    } catch (e) {
-      try { document.execCommand('copy'); } catch (e2) {}
+  }
+
+  function setAuthModalMode(mode) {
+    authMode = mode;
+    if (mode === 'migrate') {
+      $('auth-title').textContent = '🔐 ĐẶT TÊN TÀI KHOẢN & MẬT KHẨU';
+      $('auth-subtitle').textContent = 'Phát hiện dữ liệu cũ trên máy của bạn! Hãy đặt tên tài khoản và mật khẩu để lưu tiến trình lên Cloud.';
+      $('auth-mode-tabs').classList.add('hidden');
+      $('btn-auth-submit').textContent = '💾 Tạo Tài Khoản & Lưu Dữ Liệu';
+      $('btn-auth-switch-login').classList.remove('hidden');
+      $('btn-close-auth').classList.add('hidden');
+    } else {
+      $('auth-title').textContent = '🔑 TÀI KHOẢN 9A11 TD';
+      $('auth-subtitle').textContent = mode === 'register'
+        ? 'Tạo tài khoản mới để lưu đội hình, Kim Cương và Kho Hòm lên Cloud.'
+        : 'Đăng nhập để tải lại toàn bộ dữ liệu tài khoản của bạn.';
+      $('auth-mode-tabs').classList.remove('hidden');
+      $('btn-auth-switch-login').classList.add('hidden');
+      $('btn-close-auth').classList.toggle('hidden', !currentAuthUser);
+      $('tab-auth-login').className = `py-2 rounded-lg text-xs font-black ${mode === 'login' ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'}`;
+      $('tab-auth-register').className = `py-2 rounded-lg text-xs font-black ${mode === 'register' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+      $('btn-auth-submit').textContent = mode === 'register' ? '✨ Đăng Ký Tài Khoản' : '🚀 Đăng Nhập';
     }
-    showToast('Đã copy Mã Lưu!');
-  });
-  $('btn-import-save').addEventListener('click', () => {
-    const raw = $('save-code-box').value.trim();
-    if (!raw) return showToast('Vui lòng dán Mã Lưu!');
-    try {
-      let jsonStr = raw;
-      if (!raw.startsWith('{')) {
-        jsonStr = decodeURIComponent(escape(atob(raw)));
-      }
-      const parsed = JSON.parse(jsonStr);
-      if (applySaveObject(parsed)) {
-        saveGame();
-        updateHeader();
-        renderMapsAndDiffs();
-        renderLobbyLoadout();
-        renderInventory();
-        $('save-modal').classList.add('hidden');
-        showToast('Đã khôi phục dữ liệu thành công!');
+  }
+
+  function openAuthModal(mode = 'login') {
+    setAuthModalMode(mode);
+    $('auth-username').value = '';
+    $('auth-password').value = '';
+    $('auth-modal').classList.remove('hidden');
+    setTimeout(() => $('auth-username').focus(), 40);
+  }
+
+  function detachUserListener() {
+    if (userRefBound) { userRefBound.off(); userRefBound = null; }
+  }
+
+  function attachUserListener(uname) {
+    detachUserListener();
+    if (!marketDb || !uname) return;
+    userRefBound = marketDb.ref('users/' + uname);
+    userRefBound.on('value', (snap) => {
+      const val = snap.val();
+      if (!val) return;
+      if (val.banned) {
+        $('banned-reason-txt').textContent = val.banReason || 'Tài khoản của bạn đã bị Owner khóa.';
+        $('banned-overlay').classList.remove('hidden');
+        return;
       } else {
-        showToast('Mã Lưu không hợp lệ!');
+        $('banned-overlay').classList.add('hidden');
       }
-    } catch (e) {
-      showToast('Mã Lưu bị lỗi hoặc sai định dạng!');
-    }
+      if (val.adminUpdatedAt && val.adminUpdatedAt > _lastAdminSyncAt && val.saveData) {
+        _lastAdminSyncAt = val.adminUpdatedAt;
+        _suppressCloudSave = true;
+        applySaveObject(val.saveData);
+        saveGame();
+        _suppressCloudSave = false;
+        updateHeader(); renderInventory(); renderCrateInventory(); renderLobbyLoadout();
+        if (typeof renderFarmModal === 'function' && !$('farm-modal').classList.contains('hidden')) renderFarmModal();
+        showToast('🎁 Tài khoản vừa được Owner cập nhật / tặng quà!');
+      }
+    });
+  }
+
+  function finishLoginSession(uname, saveDataObj) {
+    currentAuthUser = uname;
+    try { localStorage.setItem(AUTH_SESSION_KEY, uname); } catch (e) {}
+    _suppressCloudSave = true;
+    if (saveDataObj) applySaveObject(saveDataObj);
+    player.playerName = player.playerName || uname;
+    saveGame();
+    _suppressCloudSave = false;
+    updateAuthHeaderUI();
+    updateHeader(); renderMapsAndDiffs(); renderLobbyLoadout(); renderInventory(); renderCrateInventory();
+    $('auth-modal').classList.add('hidden');
+    attachUserListener(uname);
+  }
+
+  function logoutAccount() {
+    detachUserListener();
+    currentAuthUser = '';
+    _lastAdminSyncAt = 0;
+    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { window.name = ''; } catch (e) {}
+    player = createDefaultPlayer();
+    $('banned-overlay').classList.add('hidden');
+    updateAuthHeaderUI();
+    updateHeader(); renderLobbyLoadout(); renderInventory(); renderCrateInventory();
+    openAuthModal('login');
+    showToast('🚪 Đã đăng xuất!');
+  }
+
+  $('btn-login-open').addEventListener('click', () => openAuthModal('login'));
+  $('btn-close-auth').addEventListener('click', () => $('auth-modal').classList.add('hidden'));
+  $('tab-auth-login').addEventListener('click', () => setAuthModalMode('login'));
+  $('tab-auth-register').addEventListener('click', () => setAuthModalMode('register'));
+  $('btn-auth-switch-login').addEventListener('click', () => setAuthModalMode('login'));
+  $('btn-logout').addEventListener('click', logoutAccount);
+  $('btn-ban-logout').addEventListener('click', logoutAccount);
+
+  $('btn-auth-submit').addEventListener('click', () => {
+    if (!marketDb) return showToast('Chưa kết nối Firebase!');
+    const rawU = $('auth-username').value.trim().toLowerCase();
+    const uname = rawU.replace(/[^a-z0-9_]/g, '');
+    const pass = $('auth-password').value;
+    if (!uname || uname.length < 3 || uname !== rawU) return showToast('Tên tài khoản chỉ gồm chữ thường/số/_ (ít nhất 3 ký tự)!');
+    if (!pass || pass.length < 3) return showToast('Mật khẩu cần ít nhất 3 ký tự!');
+
+    const uRef = marketDb.ref('users/' + uname);
+    $('btn-auth-submit').disabled = true;
+    uRef.once('value').then((snap) => {
+      $('btn-auth-submit').disabled = false;
+      const existing = snap.val();
+      if (authMode === 'login') {
+        if (!existing) return showToast('Tài khoản không tồn tại!');
+        if (existing.password !== pass) return showToast('Sai mật khẩu!');
+        if (existing.banned) {
+          $('banned-reason-txt').textContent = existing.banReason || 'Tài khoản của bạn đã bị Owner khóa.';
+          $('banned-overlay').classList.remove('hidden');
+          return;
+        }
+        _lastAdminSyncAt = existing.adminUpdatedAt || Date.now();
+        finishLoginSession(uname, existing.saveData);
+        showToast(`✅ Xin chào ${uname}!`);
+      } else {
+        if (existing) return showToast('Tên tài khoản đã có người dùng! Chọn tên khác.');
+        const initSave = authMode === 'migrate' ? JSON.parse(JSON.stringify(player)) : createDefaultPlayer();
+        initSave.playerName = uname;
+        uRef.set({
+          username: uname,
+          password: pass,
+          banned: false,
+          banReason: '',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          saveData: initSave
+        }).then(() => {
+          finishLoginSession(uname, initSave);
+          showToast(authMode === 'migrate' ? `🔐 Đã liên kết dữ liệu vào ${uname}!` : `🎉 Đăng ký thành công ${uname}!`);
+        }).catch(() => showToast('Lỗi tạo tài khoản (kiểm tra Rules Firebase)!'));
+      }
+    }).catch(() => {
+      $('btn-auth-submit').disabled = false;
+      showToast('Lỗi kết nối Firebase!');
+    });
   });
 
   // ==================== ONLINE MARKET (FIREBASE) ====================
@@ -3164,35 +3337,55 @@
   function renderMarketSellOptions() {
     const sel = $('market-sell-unit');
     if (!sel) return;
+    const stype = $('market-sell-type') ? $('market-sell-type').value : 'unit';
+    if (stype === 'crate') {
+      const grouped = {};
+      (player.crates || []).forEach(c => { grouped[c.crateId] = (grouped[c.crateId] || 0) + 1; });
+      const keys = Object.keys(grouped);
+      if (keys.length === 0) {
+        sel.innerHTML = '<option value="">Kho hòm trống (chưa có Crate để bán)</option>';
+      } else {
+        sel.innerHTML = keys.map(cid => {
+          const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(cid) : null) || { name: cid, icon: '📦' };
+          return `<option value="${cid}">${cfg.icon || '📦'} ${escapeHtml(cfg.name || cid)} (Đang có x${grouped[cid]})</option>`;
+        }).join('');
+      }
+      return;
+    }
     const sellable = player.inventory.filter(it => it.uid !== 'u1' && !player.equipped.includes(it.uid) && UNIT_CATALOG[it.unitId]);
     if (sellable.length === 0) {
       sel.innerHTML = '<option value="">Không có unit trống để bán (gỡ khỏi đội hình trước)</option>';
     } else {
       sel.innerHTML = sellable.map(it => {
         const u = UNIT_CATALOG[it.unitId];
-        return `<option value="${it.uid}">${u.icon} ${u.name} (${RARITIES[u.rarity].label})</option>`;
+        return `<option value="${it.uid}">${u.icon} ${u.name} (${(RARITIES[u.rarity] || { label: u.rarity }).label})</option>`;
       }).join('');
     }
   }
+  if ($('market-sell-type')) $('market-sell-type').addEventListener('change', renderMarketSellOptions);
 
   function renderMarket() {
     renderMarketSellOptions();
     const all = Object.entries(marketListings)
       .map(([id, item]) => ({ id, ...item }))
-      .filter(it => it && UNIT_CATALOG[it.unitId] && it.price >= 10);
+      .filter(it => it && it.price >= 10 && ((it.type === 'crate' && it.crateId) || UNIT_CATALOG[it.unitId]));
 
     const mine = all.filter(it => it.sellerId === player.sellerId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     $('market-my-count').textContent = `${mine.length} món`;
     $('market-my-listings').innerHTML = mine.length === 0
-      ? '<div class="text-xs text-slate-500 text-center py-3">Bạn chưa treo bán unit nào.</div>'
+      ? '<div class="text-xs text-slate-500 text-center py-3">Bạn chưa treo bán món nào.</div>'
       : mine.map(it => {
-          const u = UNIT_CATALOG[it.unitId];
+          const isCrate = it.type === 'crate';
+          const u = !isCrate ? UNIT_CATALOG[it.unitId] : null;
+          const icon = isCrate ? (it.crateIcon || '📦') : u.icon;
+          const nm = isCrate ? (it.crateName || it.crateId) : u.name;
+          const borderCls = isCrate ? 'border-fuchsia-400/50 bg-slate-950/80' : `rarity-${u.rarity}`;
           return `
-            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border rarity-${u.rarity}">
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${borderCls}">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xl">${u.icon}</span>
+                <span class="text-xl">${icon}</span>
                 <div class="min-w-0">
-                  <div class="text-xs font-black text-white truncate">${u.name}</div>
+                  <div class="text-xs font-black text-white truncate">${escapeHtml(nm)}</div>
                   <div class="text-[10px] font-bold text-cyan-300">💎 ${Number(it.price).toLocaleString('vi-VN')}</div>
                 </div>
               </div>
@@ -3205,6 +3398,13 @@
     const sortBy = $('market-sort').value;
 
     let filtered = all.filter(it => {
+      if (it.type === 'crate') {
+        if (rarFilter !== 'all' && rarFilter !== 'crate') return false;
+        const nm = (it.crateName || it.crateId || '').toLowerCase();
+        if (q && !nm.includes(q)) return false;
+        return true;
+      }
+      if (rarFilter === 'crate') return false;
       const u = UNIT_CATALOG[it.unitId];
       if (rarFilter !== 'all' && u.rarity !== rarFilter) return false;
       if (q && !u.name.toLowerCase().includes(q)) return false;
@@ -3216,13 +3416,30 @@
 
     $('market-total-count').textContent = filtered.length;
     if (filtered.length === 0) {
-      $('market-grid').innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-10">${marketDb ? 'Chưa có unit nào đang được rao bán.' : 'Kết nối Firebase để xem gian hàng từ mọi người chơi.'}</div>`;
+      $('market-grid').innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-10">${marketDb ? 'Chưa có món nào đang được rao bán.' : 'Kết nối Firebase để xem gian hàng từ mọi người chơi.'}</div>`;
       return;
     }
 
     $('market-grid').innerHTML = filtered.map(it => {
-      const u = UNIT_CATALOG[it.unitId];
       const isMine = it.sellerId === player.sellerId;
+      if (it.type === 'crate') {
+        return `
+          <div class="p-3 rounded-xl border-2 border-fuchsia-400/60 bg-slate-950/85 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${escapeHtml(it.crateIcon || '📦')}</span>
+                <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300">📦 CRATE</span>
+              </div>
+              <div class="text-xs font-black text-white mt-1 truncate">${escapeHtml(it.crateName || it.crateId)}</div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">Người bán: <b class="text-slate-200">${escapeHtml(it.sellerName || 'Ẩn danh')}</b></div>
+            </div>
+            ${isMine
+              ? `<button data-cancel-listing="${it.id}" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-extrabold transition">↩️ Thu hồi (${Number(it.price).toLocaleString('vi-VN')} 💎)</button>`
+              : `<button data-buy-listing="${it.id}" class="w-full py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black transition">💎 Mua (${Number(it.price).toLocaleString('vi-VN')} KC)</button>`
+            }
+          </div>`;
+      }
+      const u = UNIT_CATALOG[it.unitId];
       const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / u.cd);
       const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
       const cd5 = +(u.cd * Math.pow(0.88, 4)).toFixed(2);
@@ -3233,7 +3450,7 @@
           <div>
             <div class="flex items-center justify-between">
               <span class="text-2xl">${u.icon}</span>
-              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/60 text-slate-200">${RARITIES[u.rarity].label}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/60 text-slate-200">${(RARITIES[u.rarity] || { label: u.rarity }).label}</span>
             </div>
             <div class="text-xs font-black text-white mt-1 truncate">${u.name}</div>
             <div class="text-[10px] text-slate-300">${statTxt}</div>
@@ -3261,18 +3478,46 @@
 
   $('btn-market-list').addEventListener('click', () => {
     if (!marketDb) return showToast('Chợ Online chưa kết nối Firebase!');
-    const uid = $('market-sell-unit').value;
+    const stype = $('market-sell-type') ? $('market-sell-type').value : 'unit';
+    const val = $('market-sell-unit').value;
     const price = parseInt($('market-sell-price').value, 10);
-    if (!uid) return showToast('Không có unit hợp lệ để bán!');
+    if (!val) return showToast(stype === 'crate' ? 'Không có Crate để bán!' : 'Không có unit hợp lệ để bán!');
     if (isNaN(price) || price < 10) return showToast('Giá tối thiểu là 10 Kim Cương!');
-    const idx = player.inventory.findIndex(x => x.uid === uid);
-    if (idx === -1 || uid === 'u1' || player.equipped.includes(uid)) return showToast('Không thể bán unit này!');
 
+    if (stype === 'crate') {
+      const cIdx = (player.crates || []).findIndex(c => c.crateId === val);
+      if (cIdx === -1) return showToast('Không tìm thấy Crate trong kho!');
+      const [removedCrate] = player.crates.splice(cIdx, 1);
+      const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(val) : null) || { name: val, icon: '📦' };
+      saveGame(); updateHeader(); renderCrateInventory(); renderMarketSellOptions();
+      marketDb.ref('market/listings').push().set({
+        type: 'crate',
+        crateId: val,
+        crateName: cfg.name || val,
+        crateIcon: cfg.icon || '📦',
+        price,
+        sellerId: player.sellerId,
+        sellerName: player.playerName || 'Chiến Binh 9A11',
+        createdAt: Date.now()
+      }).then(() => {
+        $('market-sell-price').value = '';
+        showToast(`📦 Đã đăng bán ${cfg.name || val} với giá ${price.toLocaleString('vi-VN')} 💎!`);
+      }).catch(() => {
+        player.crates.push(removedCrate);
+        saveGame(); updateHeader(); renderCrateInventory(); renderMarketSellOptions();
+        showToast('Lỗi đăng bán! Đã hoàn lại Crate vào kho.');
+      });
+      return;
+    }
+
+    const idx = player.inventory.findIndex(x => x.uid === val);
+    if (idx === -1 || val === 'u1' || player.equipped.includes(val)) return showToast('Không thể bán unit này!');
     const [removed] = player.inventory.splice(idx, 1);
     saveGame(); updateHeader(); renderInventory(); renderMarketSellOptions();
 
     const listingRef = marketDb.ref('market/listings').push();
     listingRef.set({
+      type: 'unit',
       unitId: removed.unitId,
       price,
       sellerId: player.sellerId,
@@ -3301,9 +3546,16 @@
         return null;
       }, (err, committed) => {
         if (err || !committed || !withdrawn) return showToast('Không thể thu hồi (có thể đã có người mua)!');
-        player.inventory.push({ uid: genUid(), unitId: withdrawn.unitId });
-        saveGame(); updateHeader(); renderInventory();
-        showToast(`Đã thu hồi ${UNIT_CATALOG[withdrawn.unitId].name} về kho!`);
+        if (withdrawn.type === 'crate') {
+          if (!Array.isArray(player.crates)) player.crates = [];
+          player.crates.push({ uid: genUid(), crateId: withdrawn.crateId });
+          saveGame(); updateHeader(); renderCrateInventory(); renderMarketSellOptions();
+          showToast(`📦 Đã thu hồi ${withdrawn.crateName || withdrawn.crateId} về kho!`);
+        } else {
+          player.inventory.push({ uid: genUid(), unitId: withdrawn.unitId });
+          saveGame(); updateHeader(); renderInventory(); renderMarketSellOptions();
+          showToast(`Đã thu hồi ${(UNIT_CATALOG[withdrawn.unitId] || { name: withdrawn.unitId }).name} về kho!`);
+        }
       });
       return;
     }
@@ -3324,16 +3576,22 @@
         bought = cur;
         return null;
       }, (err, committed) => {
-        if (err || !committed || !bought) return showToast('Chậm tay mất rồi — unit đã được người khác mua!');
+        if (err || !committed || !bought) return showToast('Chậm tay mất rồi — món hàng đã được người khác mua!');
         player.gems -= bought.price;
-        player.inventory.push({ uid: genUid(), unitId: bought.unitId });
-        saveGame(); updateHeader(); renderInventory();
-        marketDb.ref('market/payouts/' + bought.sellerId).push({
-          gems: bought.price,
-          unitName: UNIT_CATALOG[bought.unitId].name,
-          at: Date.now()
-        });
-        showToast(`🎉 Mua thành công ${UNIT_CATALOG[bought.unitId].name} với giá ${Number(bought.price).toLocaleString('vi-VN')} 💎!`);
+        if (bought.type === 'crate') {
+          if (!Array.isArray(player.crates)) player.crates = [];
+          player.crates.push({ uid: genUid(), crateId: bought.crateId });
+          saveGame(); updateHeader(); renderCrateInventory(); renderMarketSellOptions();
+          const cName = bought.crateName || bought.crateId;
+          marketDb.ref('market/payouts/' + bought.sellerId).push({ gems: bought.price, unitName: cName, at: Date.now() });
+          showToast(`🎉 Mua thành công 📦 ${cName} với giá ${Number(bought.price).toLocaleString('vi-VN')} 💎!`);
+        } else {
+          player.inventory.push({ uid: genUid(), unitId: bought.unitId });
+          saveGame(); updateHeader(); renderInventory(); renderMarketSellOptions();
+          const uName = (UNIT_CATALOG[bought.unitId] || { name: bought.unitId }).name;
+          marketDb.ref('market/payouts/' + bought.sellerId).push({ gems: bought.price, unitName: uName, at: Date.now() });
+          showToast(`🎉 Mua thành công ${uName} với giá ${Number(bought.price).toLocaleString('vi-VN')} 💎!`);
+        }
       });
     }
   });
@@ -3823,8 +4081,20 @@
   });
 
   // ==================== INIT ====================
+  function hasMeaningfulOldSave() {
+    const raw = readStorageRaw();
+    if (!raw) return false;
+    try {
+      const p = JSON.parse(raw);
+      return !!(p && (p.coins !== 500 || p.gems > 0 || (p.inventory && p.inventory.length > 1) || (p.crates && p.crates.length > 0) || p.farmExp > 0));
+    } catch (e) { return false; }
+  }
+
   window.onload = () => {
+    const hadOldSave = hasMeaningfulOldSave();
     loadSave();
+    try { currentAuthUser = localStorage.getItem(AUTH_SESSION_KEY) || ''; } catch (e) {}
+    try { updateAuthHeaderUI(); } catch (e) {}
     try { updateHeader(); } catch (e) { console.error(e); }
     try { renderMapsAndDiffs(); } catch (e) { console.error(e); }
     try { renderLobbyLoadout(); } catch (e) { console.error(e); }
@@ -3832,6 +4102,32 @@
     try { renderGachaCatalog(); } catch (e) { console.error(e); }
     try { renderCrateInventory(); } catch (e) { console.error(e); }
     try { initFirebaseMarket(); } catch (e) { console.error(e); }
+
+    if (currentAuthUser && marketDb) {
+      marketDb.ref('users/' + currentAuthUser).once('value').then(snap => {
+        const val = snap.val();
+        if (val) {
+          if (val.banned) {
+            $('banned-reason-txt').textContent = val.banReason || 'Tài khoản của bạn đã bị Owner khóa.';
+            $('banned-overlay').classList.remove('hidden');
+            return;
+          }
+          _lastAdminSyncAt = val.adminUpdatedAt || 0;
+          if (val.saveData) {
+            _suppressCloudSave = true;
+            applySaveObject(val.saveData);
+            saveGame();
+            _suppressCloudSave = false;
+            updateHeader(); renderInventory(); renderCrateInventory(); renderLobbyLoadout();
+          }
+          attachUserListener(currentAuthUser);
+        } else {
+          logoutAccount();
+        }
+      }).catch(() => {});
+    } else if (!currentAuthUser) {
+      openAuthModal(hadOldSave ? 'migrate' : 'login');
+    }
   };
 })();
 </script>
