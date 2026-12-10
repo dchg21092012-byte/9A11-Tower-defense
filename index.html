@@ -2595,9 +2595,22 @@
     $('btn-mute').textContent = Sound.muted ? '🔇' : '🔊';
   });
 
+  function setTradeNavLock(locked) {
+    document.querySelectorAll('.lobby-tab').forEach(b => {
+      if (b.dataset.tab === 'trade') return;
+      b.classList.toggle('opacity-40', locked);
+      b.classList.toggle('cursor-not-allowed', locked);
+      b.title = locked ? 'Đang trong phòng Trade — hãy Hủy/Rời phòng trước khi chuyển tab' : '';
+    });
+  }
+
   document.querySelectorAll('.lobby-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.tab;
+      if ((activeTradeRoomId || !$('trade-room').classList.contains('hidden')) && tab !== 'trade') {
+        showToast('🔒 Đang ở trong phòng Trade! Hãy Hủy/Rời phòng trước khi chuyển tab.');
+        return;
+      }
       document.querySelectorAll('.lobby-tab').forEach(b => {
         const isAct = b.dataset.tab === tab;
         b.className = `lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition ${isAct ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`;
@@ -3385,7 +3398,12 @@
   $('tab-auth-login').addEventListener('click', () => setAuthModalMode('login'));
   $('tab-auth-register').addEventListener('click', () => setAuthModalMode('register'));
   $('btn-auth-switch-login').addEventListener('click', () => setAuthModalMode('login'));
-  $('btn-logout').addEventListener('click', logoutAccount);
+  $('btn-logout').addEventListener('click', () => {
+    if (activeTradeRoomId || !$('trade-room').classList.contains('hidden')) {
+      return showToast('🔒 Hãy Hủy/Rời phòng Trade trước khi đăng xuất!');
+    }
+    logoutAccount();
+  });
   $('btn-ban-logout').addEventListener('click', logoutAccount);
 
   $('btn-auth-submit').addEventListener('click', () => {
@@ -4545,6 +4563,7 @@
     $('trade-hover-tip').classList.add('hidden');
     $('trade-room').classList.add('hidden');
     $('trade-lobby').classList.remove('hidden');
+    setTradeNavLock(false);
   }
 
   function executeTradeSwap(room) {
@@ -4599,6 +4618,7 @@
     $('trade-offer-gems').value = 0;
     $('trade-lobby').classList.add('hidden');
     $('trade-room').classList.remove('hidden');
+    setTradeNavLock(true);
 
     activeTradeRef = marketDb.ref('trades/' + rid);
     activeTradeRef.on('value', (snap) => {
