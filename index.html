@@ -4216,6 +4216,16 @@
         ? '<div class="text-xs text-slate-500 text-center py-8">Chưa có tin nhắn nào. Hãy bắt đầu trò chuyện!</div>'
         : msgs.map(m => {
             const tm = m.at ? new Date(m.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+            if (m.isOwner) {
+              return `
+                <div class="p-2.5 rounded-xl bg-red-950/35 border border-red-500/60 mr-6 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-600/25 border border-red-500 text-red-400 font-black tracking-wider uppercase text-[11px]" style="text-shadow: 0 0 8px #ef4444, 0 0 16px #dc2626; box-shadow: 0 0 10px rgba(239,68,68,0.45);">👑 OWNER</span>
+                    <span class="text-[10px] text-slate-400">${tm}</span>
+                  </div>
+                  <div class="text-red-100 font-semibold mt-1 break-words">${escapeHtml(m.text || '')}</div>
+                </div>`;
+            }
             const isMe = (m.senderId && m.senderId === player.sellerId) || (currentAuthUser && m.sender === currentAuthUser);
             return `
               <div class="p-2.5 rounded-xl ${isMe ? 'bg-sky-950/50 border border-sky-500/30 ml-6' : 'bg-slate-900/90 border border-slate-800 mr-6'} text-xs">
