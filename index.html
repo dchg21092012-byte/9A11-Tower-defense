@@ -545,26 +545,6 @@
         </div>
       </div>
 
-      <!-- TTD-Style Trade Item Picker Modal -->
-      <div id="trade-picker-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-black text-indigo-300">🎒 Chọn Vật Phẩm Đem Trade</h3>
-              <p class="text-[11px] text-slate-400">Click vào Unit hoặc Crate để thêm lên bàn Trade (có thể chọn nhiều món). Di chuột để xem stat.</p>
-            </div>
-            <button type="button" id="btn-close-trade-picker" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">✓ Xong</button>
-          </div>
-          <div class="flex gap-2 border-b border-slate-800 pb-2">
-            <button type="button" id="tpick-tab-units" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 text-white font-black text-xs">🦸 Units (<span id="tpick-unit-cnt">0</span>)</button>
-            <button type="button" id="tpick-tab-crates" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-black text-xs">📦 Crates (<span id="tpick-crate-cnt">0</span>)</button>
-          </div>
-          <div id="trade-picker-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 overflow-y-auto pr-1 scrollbar-thin flex-1 min-h-[200px]"></div>
-        </div>
-      </div>
-
-      <!-- Floating Hover Stat Tooltip for Trade -->
-      <div id="trade-hover-tip" class="hidden fixed z-[130] pointer-events-none w-56 bg-slate-950/95 border-2 border-cyan-400/60 rounded-xl p-3 shadow-2xl text-xs space-y-1.5"></div>
     </section>
   </main>
 
@@ -823,6 +803,27 @@
   </div>
 
   <!-- TOAST -->
+      <!-- TTD-Style Trade Item Picker Modal -->
+      <div id="trade-picker-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-black text-indigo-300">🎒 Chọn Vật Phẩm Đem Trade</h3>
+              <p class="text-[11px] text-slate-400">Click vào Unit hoặc Crate để thêm lên bàn Trade (có thể chọn nhiều món). Di chuột để xem stat.</p>
+            </div>
+            <button type="button" id="btn-close-trade-picker" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">✓ Xong</button>
+          </div>
+          <div class="flex gap-2 border-b border-slate-800 pb-2">
+            <button type="button" id="tpick-tab-units" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 text-white font-black text-xs">🦸 Units (<span id="tpick-unit-cnt">0</span>)</button>
+            <button type="button" id="tpick-tab-crates" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-black text-xs">📦 Crates (<span id="tpick-crate-cnt">0</span>)</button>
+          </div>
+          <div id="trade-picker-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 overflow-y-auto pr-1 scrollbar-thin flex-1 min-h-[200px]"></div>
+        </div>
+      </div>
+
+      <!-- Floating Hover Stat Tooltip for Trade -->
+      <div id="trade-hover-tip" class="hidden fixed z-[130] pointer-events-none w-56 bg-slate-950/95 border-2 border-cyan-400/60 rounded-xl p-3 shadow-2xl text-xs space-y-1.5"></div>
+
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[140] bg-slate-800 border border-slate-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
 
 <script>
@@ -4375,7 +4376,8 @@
     if (!grid) return;
     const myOffer = getMyTradeOffer();
     const offeredUids = new Set((myOffer.units || []).map(u => u.uid));
-    const availUnits = player.inventory.filter(it => it.uid !== 'u1' && !player.equipped.includes(it.uid) && UNIT_CATALOG[it.unitId]);
+    const eqList = Array.isArray(player.equipped) ? player.equipped : [];
+    const availUnits = (player.inventory || []).filter(it => it && it.uid !== 'u1' && !eqList.includes(it.uid));
 
     const groupedCrates = {};
     (player.crates || []).forEach(c => { groupedCrates[c.crateId] = (groupedCrates[c.crateId] || 0) + 1; });
@@ -4394,7 +4396,7 @@
         return;
       }
       grid.innerHTML = availUnits.map(it => {
-        const u = UNIT_CATALOG[it.unitId];
+        const u = UNIT_CATALOG[it.unitId] || { icon: '🧬', name: it.unitId, rarity: 'common' };
         const onTable = offeredUids.has(it.uid);
         return `
           <button type="button" data-pick-unit="${escapeHtml(it.uid)}" data-trade-tip="unit:${escapeHtml(it.unitId)}"
@@ -4477,16 +4479,13 @@
 
   function completeTradeInFirebase() {
     if (!activeTradeRef || tradeCompleting) return;
+    if (activeTradeData && activeTradeData.status !== 'open') return;
     tradeCompleting = true;
-    activeTradeRef.child('status').transaction((cur) => {
-      if (cur === null) return cur; // Wait for Firebase server value
-      if (cur === 'open') return 'completed';
-      return;
-    }, (err, committed, snap) => {
+    activeTradeRef.update({ status: 'completed', completedAt: Date.now() }).then(() => {
       tradeCompleting = false;
-      if (err) {
-        showToast('Lỗi hoàn tất Trade, đang thử lại...');
-      }
+    }).catch(() => {
+      tradeCompleting = false;
+      showToast('Lỗi hoàn tất Trade, đang thử lại...');
     });
   }
 
@@ -4536,33 +4535,41 @@
     if (!room.sideA || !room.sideA.id || !room.sideB || !room.sideB.id) return;
     tradeExecutedForRoom = activeTradeRoomId;
     stopTradeCountdown();
-    const myKey = getMyTradeKey(room);
-    const peerKey = myKey === 'sideA' ? 'sideB' : 'sideA';
-    const myOffer = (room[myKey] && room[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
-    const peerOffer = (room[peerKey] && room[peerKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
+    try {
+      const myKey = getMyTradeKey(room);
+      const peerKey = myKey === 'sideA' ? 'sideB' : 'sideA';
+      const myOffer = (room[myKey] && room[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
+      const peerOffer = (room[peerKey] && room[peerKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
 
-    player.coins = Math.max(0, player.coins - (Number(myOffer.coins) || 0) + (Number(peerOffer.coins) || 0));
-    player.gems = Math.max(0, player.gems - (Number(myOffer.gems) || 0) + (Number(peerOffer.gems) || 0));
-    (myOffer.units || []).forEach(u => {
-      const idx = player.inventory.findIndex(x => x.uid === u.uid);
-      if (idx !== -1) player.inventory.splice(idx, 1);
-    });
-    (peerOffer.units || []).forEach(u => {
-      player.inventory.push({ uid: genUid(), unitId: u.unitId });
-    });
-    if (!Array.isArray(player.crates)) player.crates = [];
-    (myOffer.crates || []).forEach(cid => {
-      const idx = player.crates.findIndex(x => x.crateId === cid);
-      if (idx !== -1) player.crates.splice(idx, 1);
-    });
-    (peerOffer.crates || []).forEach(cid => {
-      player.crates.push({ uid: genUid(), crateId: cid });
-    });
+      player.coins = Math.max(0, Number(player.coins || 0) - (Number(myOffer.coins) || 0) + (Number(peerOffer.coins) || 0));
+      player.gems = Math.max(0, Number(player.gems || 0) - (Number(myOffer.gems) || 0) + (Number(peerOffer.gems) || 0));
+      (myOffer.units || []).forEach(u => {
+        const idx = player.inventory.findIndex(x => x.uid === u.uid);
+        if (idx !== -1) player.inventory.splice(idx, 1);
+      });
+      (peerOffer.units || []).forEach(u => {
+        player.inventory.push({ uid: genUid(), unitId: u.unitId });
+      });
+      if (!Array.isArray(player.crates)) player.crates = [];
+      (myOffer.crates || []).forEach(cid => {
+        const idx = player.crates.findIndex(x => x.crateId === cid);
+        if (idx !== -1) player.crates.splice(idx, 1);
+      });
+      (peerOffer.crates || []).forEach(cid => {
+        player.crates.push({ uid: genUid(), crateId: cid });
+      });
 
-    saveGame(); updateHeader(); renderInventory(); renderCrateInventory(); renderMarketSellOptions(); renderTradeSelectors();
-    if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
-    showToast('🤝 Giao dịch Trade hoàn tất thành công!');
-    leaveTradeRoomUI();
+      try { saveGame(); } catch (e) { console.error(e); }
+      try { updateHeader(); } catch (e) { console.error(e); }
+      try { renderInventory(); } catch (e) { console.error(e); }
+      try { renderCrateInventory(); } catch (e) { console.error(e); }
+      try { renderMarketSellOptions(); } catch (e) { console.error(e); }
+      try { renderTradeSelectors(); } catch (e) { console.error(e); }
+      if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+      showToast('🤝 Giao dịch Trade hoàn tất thành công!');
+    } finally {
+      leaveTradeRoomUI();
+    }
   }
 
   function enterTradeRoom(rid) {
@@ -4626,7 +4633,7 @@
 
       const bothReady = !!(me && me.ready && peer && peer.id && peer.ready);
       if (bothReady) {
-        if (!room.acceptStartedAt && isA) {
+        if (!room.acceptStartedAt) {
           activeTradeRef.child('acceptStartedAt').set(Date.now()).catch(() => {});
         }
         startTradeCountdown(room.acceptStartedAt || Date.now());
@@ -4691,8 +4698,9 @@
   });
 
   // Corner "+" opens Picker Modal
-  $('btn-trade-open-picker').addEventListener('click', () => {
-    renderTradePickerGrid();
+  $('btn-trade-open-picker').addEventListener('click', (e) => {
+    e.stopPropagation();
+    try { renderTradePickerGrid(); } catch (err) { console.error(err); }
     $('trade-picker-modal').classList.remove('hidden');
   });
   $('btn-close-trade-picker').addEventListener('click', () => {
