@@ -928,13 +928,14 @@
       if (cfg.url) {
         const BGM_FILES = [
           'bgm'
-          // Thêm tên file trên GitHub vào đây, vd: 'soviet.mp3'
+          // Thêm tên file nhạc có trên GitHub vào đây, vd: 'soviet.mp3'
         ];
-        const cleanRaw = String(cfg.url).trim();
-        const matchedFile = BGM_FILES.find(f => String(f).trim() === cleanRaw) || cleanRaw;
-        const resolvedUrl = (/^https?:\/\//i.test(matchedFile) || matchedFile.startsWith('/'))
-          ? matchedFile
-          : ('https://dchg21092012-byte.github.io/9A11-Tower-defense/' + matchedFile.replace(/^\/+/, ''));
+        const cleanRaw = String(cfg.url || '').trim();
+        const defaultFile = (BGM_FILES.find(f => String(f).trim()) || 'bgm');
+        const targetFile = BGM_FILES.find(f => String(f).trim() === cleanRaw) || cleanRaw || defaultFile;
+        const resolvedUrl = (/^https?:\/\//i.test(targetFile) || targetFile.startsWith('/'))
+          ? targetFile
+          : ('https://dchg21092012-byte.github.io/9A11-Tower-defense/' + targetFile.replace(/^\/+/, ''));
         if (!this.bgmAudioEl) {
           this.bgmAudioEl = new Audio();
           this.bgmAudioEl.loop = true;
