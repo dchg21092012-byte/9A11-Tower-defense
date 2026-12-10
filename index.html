@@ -157,6 +157,12 @@
       <button data-tab="market" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition text-slate-300 hover:bg-slate-800">
         🛒 Chợ Online
       </button>
+      <button data-tab="chat" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition text-slate-300 hover:bg-slate-800">
+        💬 Chat Chung
+      </button>
+      <button data-tab="trade" class="lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition text-slate-300 hover:bg-slate-800">
+        🤝 Trade
+      </button>
     </nav>
 
     <!-- TAB 1: PLAY (MAP + DIFFICULTY + LOADOUT) -->
@@ -435,6 +441,92 @@
             </div>
           </div>
           <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[520px] overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GLOBAL CHAT -->
+    <section id="tab-chat" class="hidden flex-col gap-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3 h-[520px]">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black uppercase tracking-wider text-sky-300">💬 Phòng Chat Chung Toàn Server</h3>
+          <span class="text-[11px] text-slate-400">Trò chuyện trực tiếp với mọi người chơi</span>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto scrollbar-thin space-y-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3"></div>
+        <div class="flex gap-2">
+          <input id="chat-input" type="text" maxlength="200" placeholder="Nhập tin nhắn..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+          <button id="btn-chat-send" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs transition">Gửi 📨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: P2P TRADE -->
+    <section id="tab-trade" class="hidden flex-col gap-4">
+      <div id="trade-lobby" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-black text-emerald-300">🤝 Giao Dịch Trực Tiếp (Trade)</h3>
+          <p class="text-xs text-slate-400">Tạo phòng Trade rồi gửi mã phòng cho bạn bè, hoặc chọn phòng đang mở bên cạnh để vào trao đổi Unit, Crate, Xu và Kim Cương.</p>
+          <button id="btn-trade-create" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm">➕ Tạo Phòng Trade Mới</button>
+          <div class="flex gap-2 pt-2 border-t border-slate-800">
+            <input id="trade-join-code" type="text" maxlength="10" placeholder="Nhập mã phòng (vd: TR123)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono uppercase text-white" />
+            <button id="btn-trade-join" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black text-xs">Vào Phòng</button>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-black uppercase tracking-wider text-slate-300">🚪 Phòng Trade Đang Mở</h3>
+          <div id="trade-open-rooms" class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin"></div>
+        </div>
+      </div>
+
+      <div id="trade-room" class="hidden bg-slate-900 border-2 border-emerald-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-black text-emerald-300">🤝 Phòng Trade: <span id="trade-room-id" class="font-mono text-amber-300">---</span></h3>
+            <p class="text-[11px] text-slate-400">Mỗi khi thay đổi đồ trên bàn Trade, trạng thái Sẵn sàng của 2 bên sẽ tự đặt lại để chống lừa đảo.</p>
+          </div>
+          <button id="btn-trade-leave" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-black text-xs">❌ Hủy / Rời Phòng</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- My Side -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="trade-me-name" class="font-black text-sm text-cyan-300">Bạn</span>
+              <span id="trade-me-ready-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-400">⏳ Đang chọn đồ</span>
+            </div>
+            <div id="trade-me-offer" class="min-h-[84px] bg-slate-900/70 border border-slate-800 rounded-xl p-2.5 text-xs space-y-1"></div>
+            <div class="space-y-2 text-xs pt-1 border-t border-slate-800">
+              <div class="flex gap-1.5">
+                <select id="trade-add-unit" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-bold"></select>
+                <button type="button" id="btn-trade-add-unit" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black">+ Unit</button>
+              </div>
+              <div class="flex gap-1.5">
+                <select id="trade-add-crate" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-fuchsia-300 font-bold"></select>
+                <button type="button" id="btn-trade-add-crate" class="px-3 py-1.5 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-black">+ Crate</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <input id="trade-offer-coins" type="number" min="0" value="0" placeholder="Xu" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-amber-300 font-bold" />
+                <input id="trade-offer-gems" type="number" min="0" value="0" placeholder="KC" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-cyan-300 font-bold" />
+                <button type="button" id="btn-trade-set-curr" class="px-2 py-1.5 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-950 font-black">Đặt Xu/KC</button>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="btn-trade-clear" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">🗑️ Xóa đồ</button>
+                <button type="button" id="btn-trade-ready" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">✅ Xác Nhận Sẵn Sàng</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Partner Side -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="trade-peer-name" class="font-black text-sm text-amber-300">Đang chờ đối phương...</span>
+                <span id="trade-peer-ready-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-400">⏳ Chờ</span>
+              </div>
+              <div id="trade-peer-offer" class="min-h-[160px] bg-slate-900/70 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5"></div>
+            </div>
+            <button type="button" id="btn-trade-complete" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-black text-sm shadow-lg">🤝 HOÀN TẤT GIAO DỊCH NGAY!</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1286,6 +1378,7 @@
       if (u.farmMax > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">💵 Farm $${u.farmMin}-$${u.farmMax}</span>`);
       if (u.slow > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">❄️ Slow ${Math.round(u.slow * 100)}%</span>`);
       if (u.maxPlace > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">🔢 Max ${u.maxPlace}</span>`);
+      if (u.antiStun) tags.push('<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">🛡️ Chống Stun</span>');
       return `
         <div class="p-2.5 rounded-xl border-2 rarity-${u.rarity} flex flex-col justify-between gap-2">
           <div>
@@ -1885,8 +1978,11 @@
           let hitAny = false;
           for (const t of match.towers) {
             if (Math.hypot(t.x - e.x, t.y - e.y) <= 125) {
-              t.stunTimer = Math.max(t.stunTimer || 0, 1.8);
-              hitAny = true;
+              const uDef = UNIT_CATALOG[t.unitId];
+              if (!(t.antiStun || (uDef && uDef.antiStun))) {
+                t.stunTimer = Math.max(t.stunTimer || 0, 1.8);
+                hitAny = true;
+              }
             }
           }
           if (hitAny) {
@@ -2468,12 +2564,13 @@
         const isAct = b.dataset.tab === tab;
         b.className = `lobby-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition ${isAct ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`;
       });
-      ['play', 'gacha', 'units', 'market'].forEach(t => {
+      ['play', 'gacha', 'units', 'market', 'chat', 'trade'].forEach(t => {
         const el = $('tab-' + t);
         if (t === tab) { el.classList.remove('hidden'); if (t !== 'play') el.classList.add('flex'); }
         else { el.classList.add('hidden'); el.classList.remove('flex'); }
       });
       if (tab === 'market') { renderMarket(); claimMarketPayouts(); }
+      if (tab === 'trade') { renderTradeSelectors(); }
     });
   });
 
@@ -4071,7 +4168,287 @@
       Object.values(q).forEach(ev => processAbuseEvent(ev));
     });
     setInterval(updateAbuseBannerUI, 15000);
+
+    // Global Chat listener
+    marketDb.ref('chat/messages').limitToLast(60).on('value', (snap) => {
+      const box = $('chat-messages');
+      if (!box) return;
+      const msgs = Object.values(snap.val() || {});
+      box.innerHTML = msgs.length === 0
+        ? '<div class="text-xs text-slate-500 text-center py-8">Chưa có tin nhắn nào. Hãy bắt đầu trò chuyện!</div>'
+        : msgs.map(m => {
+            const tm = m.at ? new Date(m.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+            const isMe = (m.senderId && m.senderId === player.sellerId) || (currentAuthUser && m.sender === currentAuthUser);
+            return `
+              <div class="p-2.5 rounded-xl ${isMe ? 'bg-sky-950/50 border border-sky-500/30 ml-6' : 'bg-slate-900/90 border border-slate-800 mr-6'} text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black ${isMe ? 'text-sky-300' : 'text-amber-300'}">${escapeHtml(m.sender || 'Ẩn danh')}</span>
+                  <span class="text-[10px] text-slate-500">${tm}</span>
+                </div>
+                <div class="text-slate-200 mt-0.5 break-words">${escapeHtml(m.text || '')}</div>
+              </div>`;
+          }).join('');
+      box.scrollTop = box.scrollHeight;
+    });
+
+    // Open Trade rooms listener
+    marketDb.ref('trades').limitToLast(20).on('value', (snap) => {
+      const wrap = $('trade-open-rooms');
+      if (!wrap) return;
+      const rooms = Object.entries(snap.val() || {}).filter(([, r]) => r && r.status === 'open');
+      wrap.innerHTML = rooms.length === 0
+        ? '<div class="text-xs text-slate-500 text-center py-6">Chưa có phòng Trade nào đang mở.</div>'
+        : rooms.map(([rid, r]) => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+            <div>
+              <div class="font-black text-white">Phòng <span class="font-mono text-amber-300">${escapeHtml(rid)}</span> • Chủ phòng: <span class="text-cyan-300">${escapeHtml((r.sideA && r.sideA.name) || '?')}</span></div>
+              <div class="text-[10px] text-slate-400">${r.sideB && r.sideB.id ? 'Đã đủ 2/2 người' : 'Đang chờ người vào (1/2)'}</div>
+            </div>
+            ${(!r.sideB || !r.sideB.id || r.sideB.id === player.sellerId || (r.sideA && r.sideA.id === player.sellerId))
+              ? `<button data-join-room="${escapeHtml(rid)}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">Vào Trade</button>`
+              : '<span class="text-[10px] text-slate-500 font-bold">Đầy</span>'}
+          </div>`).join('');
+    });
   }
+
+  // GLOBAL CHAT SEND
+  let lastChatAt = 0;
+  function sendGlobalChat() {
+    if (!marketDb) return showToast('Chưa kết nối Firebase!');
+    const txt = $('chat-input').value.trim();
+    if (!txt) return;
+    if (Date.now() - lastChatAt < 1200) return showToast('Nhắn chậm lại chút nhé!');
+    lastChatAt = Date.now();
+    const sender = currentAuthUser || player.playerName || 'Chiến Binh 9A11';
+    marketDb.ref('chat/messages').push({
+      sender, senderId: player.sellerId, text: txt.slice(0, 200), at: Date.now()
+    }).then(() => { $('chat-input').value = ''; }).catch(() => showToast('Lỗi gửi tin nhắn (kiểm tra Rules "chat")!'));
+  }
+  $('btn-chat-send').addEventListener('click', sendGlobalChat);
+  $('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendGlobalChat(); });
+
+  // P2P TRADE SYSTEM
+  let activeTradeRoomId = '';
+  let activeTradeRef = null;
+  let activeTradeData = null;
+  let tradeExecutedForRoom = '';
+
+  function renderTradeSelectors() {
+    const uSel = $('trade-add-unit'), cSel = $('trade-add-crate');
+    if (uSel) {
+      const myUnits = player.inventory.filter(it => it.uid !== 'u1' && !player.equipped.includes(it.uid) && UNIT_CATALOG[it.unitId]);
+      uSel.innerHTML = myUnits.length === 0
+        ? '<option value="">Không có unit trống</option>'
+        : myUnits.map(it => `<option value="${it.uid}">${UNIT_CATALOG[it.unitId].icon} ${escapeHtml(UNIT_CATALOG[it.unitId].name)}</option>`).join('');
+    }
+    if (cSel) {
+      const grouped = {};
+      (player.crates || []).forEach(c => { grouped[c.crateId] = (grouped[c.crateId] || 0) + 1; });
+      const keys = Object.keys(grouped);
+      cSel.innerHTML = keys.length === 0
+        ? '<option value="">Không có Crate</option>'
+        : keys.map(cid => {
+            const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(cid) : null) || { name: cid, icon: '📦' };
+            return `<option value="${cid}">${cfg.icon || '📦'} ${escapeHtml(cfg.name || cid)} (x${grouped[cid]})</option>`;
+          }).join('');
+    }
+  }
+
+  function formatTradeOfferHtml(offer) {
+    if (!offer) return '<div class="text-slate-500">Chưa đặt gì.</div>';
+    const lines = [];
+    if (offer.coins > 0) lines.push(`<div class="text-amber-300 font-bold">🪙 ${Number(offer.coins).toLocaleString('vi-VN')} Xu</div>`);
+    if (offer.gems > 0) lines.push(`<div class="text-cyan-300 font-bold">💎 ${Number(offer.gems).toLocaleString('vi-VN')} Kim Cương</div>`);
+    (offer.units || []).forEach(u => {
+      const uc = UNIT_CATALOG[u.unitId] || { icon: '🧬', name: u.unitId };
+      lines.push(`<div class="text-white font-bold">${uc.icon} ${escapeHtml(uc.name)}</div>`);
+    });
+    (offer.crates || []).forEach(cid => {
+      const cfg = (typeof getCrateConfig === 'function' ? getCrateConfig(cid) : null) || { icon: '📦', name: cid };
+      lines.push(`<div class="text-fuchsia-300 font-bold">${cfg.icon || '📦'} ${escapeHtml(cfg.name || cid)}</div>`);
+    });
+    return lines.length ? lines.join('') : '<div class="text-slate-500">Chưa đặt gì.</div>';
+  }
+
+  function leaveTradeRoomUI() {
+    if (activeTradeRef) { activeTradeRef.off(); activeTradeRef = null; }
+    activeTradeRoomId = '';
+    activeTradeData = null;
+    $('trade-room').classList.add('hidden');
+    $('trade-lobby').classList.remove('hidden');
+  }
+
+  function executeTradeSwap(room) {
+    if (!room || tradeExecutedForRoom === activeTradeRoomId) return;
+    tradeExecutedForRoom = activeTradeRoomId;
+    const myKey = (room.sideA && room.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
+    const peerKey = myKey === 'sideA' ? 'sideB' : 'sideA';
+    const myOffer = (room[myKey] && room[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
+    const peerOffer = (room[peerKey] && room[peerKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
+
+    // Deduct my offered items & add peer offered items
+    player.coins = Math.max(0, player.coins - (Number(myOffer.coins) || 0) + (Number(peerOffer.coins) || 0));
+    player.gems = Math.max(0, player.gems - (Number(myOffer.gems) || 0) + (Number(peerOffer.gems) || 0));
+    (myOffer.units || []).forEach(u => {
+      const idx = player.inventory.findIndex(x => x.uid === u.uid);
+      if (idx !== -1) player.inventory.splice(idx, 1);
+    });
+    (peerOffer.units || []).forEach(u => {
+      player.inventory.push({ uid: genUid(), unitId: u.unitId });
+    });
+    if (!Array.isArray(player.crates)) player.crates = [];
+    (myOffer.crates || []).forEach(cid => {
+      const idx = player.crates.findIndex(x => x.crateId === cid);
+      if (idx !== -1) player.crates.splice(idx, 1);
+    });
+    (peerOffer.crates || []).forEach(cid => {
+      player.crates.push({ uid: genUid(), crateId: cid });
+    });
+
+    saveGame(); updateHeader(); renderInventory(); renderCrateInventory(); renderMarketSellOptions(); renderTradeSelectors();
+    if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+    showToast('🤝 Giao dịch Trade hoàn tất thành công!');
+    leaveTradeRoomUI();
+  }
+
+  function enterTradeRoom(rid) {
+    if (!marketDb) return showToast('Chưa kết nối Firebase!');
+    if (activeTradeRef) activeTradeRef.off();
+    activeTradeRoomId = rid;
+    tradeExecutedForRoom = '';
+    $('trade-room-id').textContent = rid;
+    $('trade-lobby').classList.add('hidden');
+    $('trade-room').classList.remove('hidden');
+    renderTradeSelectors();
+
+    activeTradeRef = marketDb.ref('trades/' + rid);
+    activeTradeRef.on('value', (snap) => {
+      const room = snap.val();
+      if (!room || room.status === 'cancelled') {
+        showToast('Phòng Trade đã bị đóng.');
+        leaveTradeRoomUI();
+        return;
+      }
+      activeTradeData = room;
+      if (room.status === 'completed') {
+        executeTradeSwap(room);
+        return;
+      }
+      const isA = room.sideA && room.sideA.id === player.sellerId;
+      const me = isA ? room.sideA : room.sideB;
+      const peer = isA ? room.sideB : room.sideA;
+
+      $('trade-me-name').textContent = (me && me.name) || 'Bạn';
+      $('trade-me-offer').innerHTML = formatTradeOfferHtml(me && me.offer);
+      $('trade-me-ready-badge').textContent = (me && me.ready) ? '✅ Đã Sẵn Sàng' : '⏳ Đang chọn đồ';
+      $('trade-me-ready-badge').className = `px-2.5 py-0.5 rounded-full text-[11px] font-black ${(me && me.ready) ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}`;
+
+      if (peer && peer.id) {
+        $('trade-peer-name').textContent = peer.name || 'Đối phương';
+        $('trade-peer-offer').innerHTML = formatTradeOfferHtml(peer.offer);
+        $('trade-peer-ready-badge').textContent = peer.ready ? '✅ Đã Sẵn Sàng' : '⏳ Đang chọn đồ';
+        $('trade-peer-ready-badge').className = `px-2.5 py-0.5 rounded-full text-[11px] font-black ${peer.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}`;
+      } else {
+        $('trade-peer-name').textContent = 'Đang chờ đối phương vào phòng...';
+        $('trade-peer-offer').innerHTML = '<div class="text-slate-500">Chưa có người vào.</div>';
+        $('trade-peer-ready-badge').textContent = '⏳ Chờ';
+      }
+
+      const bothReady = !!(me && me.ready && peer && peer.id && peer.ready);
+      $('btn-trade-complete').classList.toggle('hidden', !bothReady);
+    });
+  }
+
+  function updateMyTradeOffer(mutator) {
+    if (!activeTradeRef || !activeTradeData) return;
+    const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
+    const curOffer = JSON.parse(JSON.stringify((activeTradeData[myKey] && activeTradeData[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] }));
+    mutator(curOffer);
+    activeTradeRef.update({
+      [`${myKey}/offer`]: curOffer,
+      'sideA/ready': false,
+      'sideB/ready': false
+    });
+  }
+
+  $('btn-trade-create').addEventListener('click', () => {
+    if (!marketDb) return showToast('Chưa kết nối Firebase!');
+    const rid = 'TR' + Math.floor(1000 + Math.random() * 9000);
+    const myName = currentAuthUser || player.playerName || 'Chiến Binh 9A11';
+    marketDb.ref('trades/' + rid).set({
+      status: 'open',
+      createdAt: Date.now(),
+      sideA: { id: player.sellerId, name: myName, ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] } },
+      sideB: { id: '', name: '', ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] } }
+    }).then(() => enterTradeRoom(rid)).catch(() => showToast('Lỗi tạo phòng Trade (kiểm tra Rules "trades")!'));
+  });
+
+  function joinTradeByCode(rid) {
+    if (!marketDb || !rid) return;
+    const ref = marketDb.ref('trades/' + rid);
+    ref.once('value').then(snap => {
+      const r = snap.val();
+      if (!r || r.status !== 'open') return showToast('Phòng Trade không tồn tại hoặc đã đóng!');
+      if ((r.sideA && r.sideA.id === player.sellerId) || (r.sideB && r.sideB.id === player.sellerId)) {
+        return enterTradeRoom(rid);
+      }
+      if (r.sideB && r.sideB.id) return showToast('Phòng Trade đã đủ 2 người!');
+      const myName = currentAuthUser || player.playerName || 'Chiến Binh 9A11';
+      ref.child('sideB').set({
+        id: player.sellerId, name: myName, ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] }
+      }).then(() => enterTradeRoom(rid));
+    });
+  }
+  $('btn-trade-join').addEventListener('click', () => joinTradeByCode($('trade-join-code').value.trim().toUpperCase()));
+  $('trade-open-rooms').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-join-room]');
+    if (b) joinTradeByCode(b.dataset.joinRoom);
+  });
+  $('btn-trade-leave').addEventListener('click', () => {
+    if (activeTradeRef) activeTradeRef.update({ status: 'cancelled' }).catch(() => {});
+    leaveTradeRoomUI();
+  });
+  $('btn-trade-add-unit').addEventListener('click', () => {
+    const uid = $('trade-add-unit').value;
+    if (!uid) return;
+    const it = player.inventory.find(x => x.uid === uid);
+    if (!it) return;
+    updateMyTradeOffer(o => {
+      if (!o.units) o.units = [];
+      if (o.units.some(x => x.uid === uid)) return showToast('Unit này đã có trên bàn Trade!');
+      o.units.push({ uid: it.uid, unitId: it.unitId });
+    });
+  });
+  $('btn-trade-add-crate').addEventListener('click', () => {
+    const cid = $('trade-add-crate').value;
+    if (!cid) return;
+    const ownedCnt = (player.crates || []).filter(c => c.crateId === cid).length;
+    updateMyTradeOffer(o => {
+      if (!o.crates) o.crates = [];
+      const curCnt = o.crates.filter(x => x === cid).length;
+      if (curCnt >= ownedCnt) return showToast('Bạn đã đặt hết số Crate loại này!');
+      o.crates.push(cid);
+    });
+  });
+  $('btn-trade-set-curr').addEventListener('click', () => {
+    const c = Math.max(0, parseInt($('trade-offer-coins').value, 10) || 0);
+    const g = Math.max(0, parseInt($('trade-offer-gems').value, 10) || 0);
+    if (c > player.coins || g > player.gems) return showToast('Bạn không đủ Xu hoặc Kim Cương!');
+    updateMyTradeOffer(o => { o.coins = c; o.gems = g; });
+  });
+  $('btn-trade-clear').addEventListener('click', () => {
+    updateMyTradeOffer(o => { o.coins = 0; o.gems = 0; o.units = []; o.crates = []; });
+  });
+  $('btn-trade-ready').addEventListener('click', () => {
+    if (!activeTradeRef || !activeTradeData) return;
+    const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
+    const curReady = !!(activeTradeData[myKey] && activeTradeData[myKey].ready);
+    activeTradeRef.child(myKey + '/ready').set(!curReady);
+  });
+  $('btn-trade-complete').addEventListener('click', () => {
+    if (!activeTradeRef) return;
+    activeTradeRef.child('status').transaction(cur => cur === 'open' ? 'completed' : undefined);
+  });
 
   $('btn-giftcode-open').addEventListener('click', () => {
     $('giftcode-input').value = '';
