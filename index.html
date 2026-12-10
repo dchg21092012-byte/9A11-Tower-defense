@@ -903,159 +903,7 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         osc.start(now); osc.stop(now + 0.42);
       }
-    },
-    bgmTimer: null,
-    bgmStep: 0,
-    bgmAudioEl: null,
-    bgmConfig: { preset: 'soviet', tempo: 285, vol: 0.8, notes: '', url: '' },
-    applyBgmConfig(cfg) {
-      if (!cfg || typeof cfg !== 'object') return;
-      this.bgmConfig = {
-        preset: cfg.preset || 'soviet',
-        tempo: Math.min(600, Math.max(140, Number(cfg.tempo) || 285)),
-        vol: Math.min(1, Math.max(0.1, Number(cfg.vol) || 0.8)),
-        notes: String(cfg.notes || ''),
-        url: String(cfg.url || '').trim()
-      };
-      this.stopBgm();
-      if (!this.muted) this.startBgm();
-    },
-    startBgm() {
-      if (this.muted) return;
-      const cfg = this.bgmConfig || {};
-      const vScale = Math.min(1, Math.max(0.1, Number(cfg.vol) || 0.8));
-
-      const BGM_FILES = [
-        'bgm'
-        // Thêm tên file nhạc có trên GitHub vào đây, vd: 'soviet.mp3'
-      ];
-      const cleanRaw = String(cfg.url || '').trim();
-      const defaultFile = (BGM_FILES.find(f => String(f).trim()) || '');
-      const targetFile = BGM_FILES.find(f => String(f).trim() === cleanRaw) || cleanRaw || defaultFile;
-
-      if (targetFile) {
-        const resolvedUrl = (/^https?:\/\//i.test(targetFile) || targetFile.startsWith('/'))
-          ? targetFile
-          : ('https://dchg21092012-byte.github.io/9A11-Tower-defense/' + targetFile.replace(/^\/+/, ''));
-        if (!this.bgmAudioEl) {
-          this.bgmAudioEl = new Audio();
-          this.bgmAudioEl.loop = true;
-        }
-        if (this.bgmAudioEl.src !== resolvedUrl) this.bgmAudioEl.src = resolvedUrl;
-        this.bgmAudioEl.volume = Math.min(0.85, 0.45 * vScale);
-        this.bgmAudioEl.play().then(() => {
-          this.stopSynthBgm();
-        }).catch(() => {
-          this.startSynthBgm(vScale);
-        });
-        return;
-      }
-      this.startSynthBgm(vScale);
-    },
-    stopSynthBgm() {
-      if (this.bgmTimer) {
-        clearInterval(this.bgmTimer);
-        this.bgmTimer = null;
-      }
-    },
-    startSynthBgm(vScale = 0.8) {
-      if (this.muted || this.bgmTimer) return;
-      const cfg = this.bgmConfig || {};
-      if (this.bgmTimer) return;
-      this.init();
-
-      let melody, harmony, bass, waveType = 'sawtooth';
-      if (cfg.preset === 'custom_notes' && cfg.notes) {
-        const parsed = cfg.notes.split(/[,\s]+/).map(n => parseFloat(n)).filter(n => !isNaN(n) && n >= 0);
-        melody = parsed.length ? parsed : [293.66, 349.23, 440.00, 392.00];
-        harmony = melody.map(f => f > 0 ? f * 0.5 : 0);
-        bass = melody.map(f => f > 0 ? f * 0.25 : 0);
-      } else if (cfg.preset === 'cyber') {
-        waveType = 'square';
-        melody = [440, 523.25, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 392, 493.88, 587.33, 523.25, 440, 523.25, 587.33, 493.88];
-        harmony = melody.map(f => f > 0 ? f * 0.5 : 0);
-        bass = [110, 110, 130.81, 130.81, 146.83, 146.83, 164.81, 164.81, 98, 98, 123.47, 123.47, 110, 110, 146.83, 123.47];
-      } else if (cfg.preset === 'chill') {
-        waveType = 'sine';
-        melody = [261.63, 0, 329.63, 392.00, 329.63, 0, 293.66, 0, 246.94, 0, 293.66, 349.23, 329.63, 0, 261.63, 0];
-        harmony = melody.map(f => f > 0 ? f * 0.75 : 0);
-        bass = [130.81, 0, 0, 0, 146.83, 0, 0, 0, 123.47, 0, 0, 0, 130.81, 0, 0, 0];
-      } else {
-        melody = [
-          293.66, 329.63, 349.23, 440.00, 392.00, 349.23, 329.63, 293.66,
-          440.00, 466.16, 440.00, 392.00, 349.23, 329.63, 293.66, 329.63,
-          349.23, 392.00, 440.00, 523.25, 466.16, 440.00, 392.00, 349.23,
-          329.63, 349.23, 392.00, 329.63, 293.66, 0, 220.00, 0
-        ];
-        harmony = [
-          146.83, 174.61, 220.00, 293.66, 261.63, 220.00, 174.61, 146.83,
-          220.00, 233.08, 220.00, 196.00, 174.61, 164.81, 146.83, 164.81,
-          174.61, 196.00, 220.00, 261.63, 233.08, 220.00, 196.00, 174.61,
-          164.81, 174.61, 196.00, 164.81, 146.83, 0, 110.00, 0
-        ];
-        bass = [
-          73.42, 0, 146.83, 0, 73.42, 0, 146.83, 0,
-          87.31, 0, 174.61, 0, 65.41, 0, 130.81, 0,
-          87.31, 0, 174.61, 0, 98.00, 0, 196.00, 0,
-          110.00, 0, 164.81, 0, 73.42, 0, 73.42, 0
-        ];
-      }
-
-      const stepMs = Math.min(600, Math.max(140, Number(cfg.tempo) || 285));
-      const durSec = Math.max(0.12, (stepMs / 1000) * 0.92);
-
-      const playStep = () => {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx || this.ctx.state !== 'running') return;
-        const now = this.ctx.currentTime;
-        const idx = this.bgmStep % melody.length;
-        const mFreq = melody[idx];
-        const hFreq = harmony[idx % harmony.length];
-        const bFreq = bass[idx % bass.length];
-        this.bgmStep++;
-
-        if (bFreq > 0) {
-          const bOsc = this.ctx.createOscillator();
-          const bGain = this.ctx.createGain();
-          bOsc.type = 'sawtooth';
-          bOsc.frequency.setValueAtTime(bFreq, now);
-          bGain.gain.setValueAtTime(0.032 * vScale, now);
-          bGain.gain.exponentialRampToValueAtTime(0.001, now + durSec);
-          bOsc.connect(bGain); bGain.connect(this.ctx.destination);
-          bOsc.start(now); bOsc.stop(now + durSec + 0.01);
-        }
-        if (hFreq > 0) {
-          const hOsc = this.ctx.createOscillator();
-          const hGain = this.ctx.createGain();
-          hOsc.type = 'triangle';
-          hGain.gain.setValueAtTime(0.022 * vScale, now);
-          hOsc.frequency.setValueAtTime(hFreq, now);
-          hGain.gain.exponentialRampToValueAtTime(0.001, now + durSec);
-          hOsc.connect(hGain); hGain.connect(this.ctx.destination);
-          hOsc.start(now); hOsc.stop(now + durSec + 0.01);
-        }
-        if (mFreq > 0) {
-          const mOsc = this.ctx.createOscillator();
-          const mGain = this.ctx.createGain();
-          mOsc.type = waveType;
-          mOsc.frequency.setValueAtTime(mFreq, now);
-          mGain.gain.setValueAtTime(0.028 * vScale, now);
-          mGain.gain.exponentialRampToValueAtTime(0.001, now + durSec);
-          mOsc.connect(mGain); mGain.connect(this.ctx.destination);
-          mOsc.start(now); mOsc.stop(now + durSec + 0.01);
-        }
-      };
-      playStep();
-      this.bgmTimer = setInterval(playStep, stepMs);
-    },
-    stopBgm() {
-      this.stopSynthBgm();
-      if (this.bgmAudioEl) {
-        this.bgmAudioEl.pause();
-      }
-    }
-  };
+    },  };
 
   // ==================== GAME DATA ====================
   const RARITIES = {
@@ -2803,12 +2651,7 @@
   $('btn-mute').addEventListener('click', () => {
     Sound.muted = !Sound.muted;
     $('btn-mute').textContent = Sound.muted ? '🔇' : '🔊';
-    if (Sound.muted) Sound.stopBgm();
-    else Sound.startBgm();
   });
-  document.addEventListener('pointerdown', () => {
-    if (!Sound.muted && !Sound.bgmTimer) Sound.startBgm();
-  }, { once: false });
 
   function setTradeNavLock(locked) {
     document.querySelectorAll('.lobby-tab').forEach(b => {
@@ -4417,7 +4260,6 @@
 
     marketDb.ref('admin/serverState').on('value', (snap) => {
       const st = snap.val() || {};
-      if (st.bgm && typeof Sound !== 'undefined' && Sound.applyBgmConfig) Sound.applyBgmConfig(st.bgm);
       if (st.announcement && st.announcement.trim()) {
         $('global-announcement-text').textContent = st.announcement.trim();
         $('global-announcement').classList.remove('hidden');
