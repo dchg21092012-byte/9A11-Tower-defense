@@ -4396,18 +4396,24 @@
         grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 text-center py-8">Không có Unit trống nào để Trade (bạn cần gỡ trang bị hoặc không thể trade Unit khởi đầu).</div>';
         return;
       }
-      grid.innerHTML = availUnits.map(it => {
-        const u = UNIT_CATALOG[it.unitId] || { icon: '🧬', name: it.unitId, rarity: 'common' };
-        const onTable = offeredUids.has(it.uid);
-        return `
-          <button type="button" data-pick-unit="${escapeHtml(it.uid)}" data-trade-tip="unit:${escapeHtml(it.unitId)}"
-            class="relative p-2.5 rounded-xl border-2 rarity-${u.rarity} flex flex-col items-center justify-center gap-1 text-center transition hover:scale-[1.03] ${onTable ? 'opacity-50 ring-2 ring-emerald-400' : ''}">
-            ${onTable ? '<span class="absolute top-1 right-1 text-[10px] bg-emerald-500 text-slate-950 font-black px-1 rounded">✓ Đã đặt</span>' : ''}
-            <span class="text-3xl leading-none">${u.icon}</span>
-            <span class="text-[11px] font-black text-white w-full truncate">${escapeHtml(u.name)}</span>
-            <span class="text-[9px] font-bold text-slate-300">${getRar(u.rarity).label}</span>
-          </button>`;
-      }).join('');
+      try {
+        grid.innerHTML = availUnits.map(it => {
+          const u = (it.unitId && UNIT_CATALOG[it.unitId]) ? UNIT_CATALOG[it.unitId] : { icon: '🧬', name: it.unitId || 'Unit', rarity: 'common' };
+          const rarKey = u.rarity || 'common';
+          const rarLabel = (RARITIES[rarKey] && RARITIES[rarKey].label) || rarKey;
+          const onTable = offeredUids.has(it.uid);
+          return `
+            <button type="button" data-pick-unit="${escapeHtml(it.uid || '')}" data-trade-tip="unit:${escapeHtml(it.unitId || '')}"
+              class="relative p-2.5 rounded-xl border-2 rarity-${escapeHtml(rarKey)} flex flex-col items-center justify-center gap-1 text-center transition hover:scale-[1.03] ${onTable ? 'opacity-50 ring-2 ring-emerald-400' : ''}">
+              ${onTable ? '<span class="absolute top-1 right-1 text-[10px] bg-emerald-500 text-slate-950 font-black px-1 rounded">✓ Đã đặt</span>' : ''}
+              <span class="text-3xl leading-none">${u.icon || '🧬'}</span>
+              <span class="text-[11px] font-black text-white w-full truncate">${escapeHtml(u.name || it.unitId || 'Unit')}</span>
+              <span class="text-[9px] font-bold text-slate-300">${escapeHtml(rarLabel)}</span>
+            </button>`;
+        }).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-rose-400 p-4">Lỗi hiển thị Unit: ${escapeHtml(err && err.message || err)}</div>`;
+      }
     } else {
       const cKeys = Object.keys(groupedCrates);
       if (cKeys.length === 0) {
