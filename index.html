@@ -823,7 +823,7 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[140] bg-slate-800 border border-slate-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
 
 <script>
 (() => {
@@ -4240,7 +4240,7 @@
               <div class="font-black text-white">Phòng <span class="font-mono text-amber-300">${escapeHtml(rid)}</span> • Chủ phòng: <span class="text-cyan-300">${escapeHtml((r.sideA && r.sideA.name) || '?')}</span></div>
               <div class="text-[10px] text-slate-400">${r.sideB && r.sideB.id ? 'Đã đủ 2/2 người' : 'Đang chờ người vào (1/2)'}</div>
             </div>
-            ${(!r.sideB || !r.sideB.id || r.sideB.id === player.sellerId || (r.sideA && r.sideA.id === player.sellerId))
+            ${(!r.sideB || !r.sideB.id || r.sideB.id === getTradePlayerId() || (r.sideA && r.sideA.id === getTradePlayerId()))
               ? `<button data-join-room="${escapeHtml(rid)}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">Vào Trade</button>`
               : '<span class="text-[10px] text-slate-500 font-bold">Đầy</span>'}
           </div>`).join('');
@@ -4270,7 +4270,12 @@
   let tradeExecutedForRoom = '';
   let tradePickerTab = 'units';
   let tradeCountdownTimer = null;
-  let tradeCountdownSec = 0;
+  let tradeCountdownStartAt = 0;
+  let tradeCompleting = false;
+
+  function getTradePlayerId() {
+    return currentAuthUser ? ('acc_' + currentAuthUser) : (player.sellerId || 'guest');
+  }
 
   function buildTradeUnitTooltipHtml(unitId) {
     const u = UNIT_CATALOG[unitId];
@@ -4350,9 +4355,18 @@
     positionTradeTip(e);
   });
 
+  function getMyTradeKey(room) {
+    const d = room || activeTradeData;
+    if (!d) return 'sideA';
+    const myId = getTradePlayerId();
+    if (d.sideA && d.sideA.id === myId) return 'sideA';
+    if (d.sideB && d.sideB.id === myId) return 'sideB';
+    return 'sideA';
+  }
+
   function getMyTradeOffer() {
     if (!activeTradeData) return { coins: 0, gems: 0, units: [], crates: [] };
-    const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
+    const myKey = getMyTradeKey(activeTradeData);
     return (activeTradeData[myKey] && activeTradeData[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
   }
 
@@ -4384,8 +4398,8 @@
         const onTable = offeredUids.has(it.uid);
         return `
           <button type="button" data-pick-unit="${escapeHtml(it.uid)}" data-trade-tip="unit:${escapeHtml(it.unitId)}"
-            class="relative p-2.5 rounded-xl border-2 rarity-${u.rarity} flex flex-col items-center justify-center gap-1 text-center transition hover:scale-[1.03] ${onTable ? 'opacity-45 ring-2 ring-emerald-400' : ''}">
-            ${onTable ? '<span class="absolute top-1 right-1 text-[10px] bg-emerald-500 text-slate-950 font-black px-1 rounded">✓</span>' : ''}
+            class="relative p-2.5 rounded-xl border-2 rarity-${u.rarity} flex flex-col items-center justify-center gap-1 text-center transition hover:scale-[1.03] ${onTable ? 'opacity-50 ring-2 ring-emerald-400' : ''}">
+            ${onTable ? '<span class="absolute top-1 right-1 text-[10px] bg-emerald-500 text-slate-950 font-black px-1 rounded">✓ Đã đặt</span>' : ''}
             <span class="text-3xl leading-none">${u.icon}</span>
             <span class="text-[11px] font-black text-white w-full truncate">${escapeHtml(u.name)}</span>
             <span class="text-[9px] font-bold text-slate-300">${getRar(u.rarity).label}</span>
@@ -4421,7 +4435,7 @@
   function formatTradeOfferGridHtml(offer, isMine) {
     if (!offer) return '<div class="col-span-full text-xs text-slate-500 py-6 text-center">Chưa đặt gì.</div>';
     const cards = [];
-    (offer.units || []).forEach((u, idx) => {
+    (offer.units || []).forEach((u) => {
       const uc = UNIT_CATALOG[u.unitId] || { icon: '🧬', name: u.unitId, rarity: 'common' };
       cards.push(`
         <div ${isMine ? `data-remove-unit="${escapeHtml(u.uid)}" title="Click để bỏ khỏi bàn Trade"` : ''} data-trade-tip="unit:${escapeHtml(u.unitId)}"
@@ -4455,34 +4469,56 @@
       clearInterval(tradeCountdownTimer);
       tradeCountdownTimer = null;
     }
-    tradeCountdownSec = 0;
+    tradeCountdownStartAt = 0;
+    tradeCompleting = false;
     const box = $('trade-countdown-box');
     if (box) box.classList.add('hidden');
   }
 
-  function startTradeCountdown() {
-    if (tradeCountdownTimer) return;
-    tradeCountdownSec = 5;
+  function completeTradeInFirebase() {
+    if (!activeTradeRef || tradeCompleting) return;
+    tradeCompleting = true;
+    activeTradeRef.child('status').transaction((cur) => {
+      if (cur === null) return cur; // Wait for Firebase server value
+      if (cur === 'open') return 'completed';
+      return;
+    }, (err, committed, snap) => {
+      tradeCompleting = false;
+      if (err) {
+        showToast('Lỗi hoàn tất Trade, đang thử lại...');
+      }
+    });
+  }
+
+  function tickTradeCountdown() {
+    if (!tradeCountdownStartAt || !activeTradeData) return;
+    const elapsed = (Date.now() - tradeCountdownStartAt) / 1000;
+    const rem = Math.max(0, Math.ceil(5 - elapsed));
     const box = $('trade-countdown-box');
     const secEl = $('trade-countdown-sec');
     const barEl = $('trade-countdown-bar');
     if (box) box.classList.remove('hidden');
-    if (secEl) secEl.textContent = '5s';
-    if (barEl) barEl.style.width = '100%';
+    if (secEl) secEl.textContent = rem + 's';
+    if (barEl) barEl.style.width = Math.max(0, Math.min(100, ((5 - elapsed) / 5) * 100)) + '%';
 
-    tradeCountdownTimer = setInterval(() => {
-      tradeCountdownSec -= 1;
-      if (tradeCountdownSec <= 0) {
-        stopTradeCountdown();
-        if (activeTradeRef) {
-          activeTradeRef.child('status').transaction(cur => cur === 'open' ? 'completed' : undefined);
-        }
-        return;
-      }
-      if (secEl) secEl.textContent = tradeCountdownSec + 's';
-      if (barEl) barEl.style.width = Math.max(0, (tradeCountdownSec / 5) * 100) + '%';
-    }, 1000);
+    if (elapsed >= 5 && activeTradeData.status === 'open') {
+      completeTradeInFirebase();
+    }
   }
+
+  function startTradeCountdown(startAt) {
+    tradeCountdownStartAt = startAt || Date.now();
+    tickTradeCountdown();
+    if (!tradeCountdownTimer) {
+      tradeCountdownTimer = setInterval(tickTradeCountdown, 250);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && tradeCountdownStartAt && activeTradeData && activeTradeData.status === 'open') {
+      tickTradeCountdown();
+    }
+  });
 
   function leaveTradeRoomUI() {
     stopTradeCountdown();
@@ -4497,9 +4533,10 @@
 
   function executeTradeSwap(room) {
     if (!room || tradeExecutedForRoom === activeTradeRoomId) return;
+    if (!room.sideA || !room.sideA.id || !room.sideB || !room.sideB.id) return;
     tradeExecutedForRoom = activeTradeRoomId;
     stopTradeCountdown();
-    const myKey = (room.sideA && room.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
+    const myKey = getMyTradeKey(room);
     const peerKey = myKey === 'sideA' ? 'sideB' : 'sideA';
     const myOffer = (room[myKey] && room[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
     const peerOffer = (room[peerKey] && room[peerKey].offer) || { coins: 0, gems: 0, units: [], crates: [] };
@@ -4552,7 +4589,8 @@
         executeTradeSwap(room);
         return;
       }
-      const isA = room.sideA && room.sideA.id === player.sellerId;
+      const myKey = getMyTradeKey(room);
+      const isA = myKey === 'sideA';
       const me = isA ? room.sideA : room.sideB;
       const peer = isA ? room.sideB : room.sideA;
 
@@ -4587,32 +4625,40 @@
       }
 
       const bothReady = !!(me && me.ready && peer && peer.id && peer.ready);
-      if (bothReady) startTradeCountdown();
-      else stopTradeCountdown();
+      if (bothReady) {
+        if (!room.acceptStartedAt && isA) {
+          activeTradeRef.child('acceptStartedAt').set(Date.now()).catch(() => {});
+        }
+        startTradeCountdown(room.acceptStartedAt || Date.now());
+      } else {
+        stopTradeCountdown();
+      }
     });
   }
 
   function updateMyTradeOffer(mutator) {
     if (!activeTradeRef || !activeTradeData) return;
-    const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
+    const myKey = getMyTradeKey(activeTradeData);
     const curOffer = JSON.parse(JSON.stringify((activeTradeData[myKey] && activeTradeData[myKey].offer) || { coins: 0, gems: 0, units: [], crates: [] }));
     const changed = mutator(curOffer);
     if (changed === false) return;
     activeTradeRef.update({
       [`${myKey}/offer`]: curOffer,
       'sideA/ready': false,
-      'sideB/ready': false
-    });
+      'sideB/ready': false,
+      'acceptStartedAt': null
+    }).catch(() => showToast('Lỗi cập nhật bàn Trade!'));
   }
 
   $('btn-trade-create').addEventListener('click', () => {
     if (!marketDb) return showToast('Chưa kết nối Firebase!');
     const rid = 'TR' + Math.floor(1000 + Math.random() * 9000);
     const myName = currentAuthUser || player.playerName || 'Chiến Binh 9A11';
+    const myId = getTradePlayerId();
     marketDb.ref('trades/' + rid).set({
       status: 'open',
       createdAt: Date.now(),
-      sideA: { id: player.sellerId, name: myName, ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] } },
+      sideA: { id: myId, name: myName, ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] } },
       sideB: { id: '', name: '', ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] } }
     }).then(() => enterTradeRoom(rid)).catch(() => showToast('Lỗi tạo phòng Trade (kiểm tra Rules "trades")!'));
   });
@@ -4620,16 +4666,17 @@
   function joinTradeByCode(rid) {
     if (!marketDb || !rid) return;
     const ref = marketDb.ref('trades/' + rid);
+    const myId = getTradePlayerId();
     ref.once('value').then(snap => {
       const r = snap.val();
       if (!r || r.status !== 'open') return showToast('Phòng Trade không tồn tại hoặc đã đóng!');
-      if ((r.sideA && r.sideA.id === player.sellerId) || (r.sideB && r.sideB.id === player.sellerId)) {
+      if ((r.sideA && r.sideA.id === myId) || (r.sideB && r.sideB.id === myId)) {
         return enterTradeRoom(rid);
       }
       if (r.sideB && r.sideB.id) return showToast('Phòng Trade đã đủ 2 người!');
       const myName = currentAuthUser || player.playerName || 'Chiến Binh 9A11';
       ref.child('sideB').set({
-        id: player.sellerId, name: myName, ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] }
+        id: myId, name: myName, ready: false, offer: { coins: 0, gems: 0, units: [], crates: [] }
       }).then(() => enterTradeRoom(rid));
     });
   }
@@ -4663,11 +4710,14 @@
       if (!it) return;
       updateMyTradeOffer(o => {
         if (!o.units) o.units = [];
-        if (o.units.some(x => x.uid === uid)) {
-          showToast('Unit này đã có trên bàn Trade!');
-          return false;
+        const existingIdx = o.units.findIndex(x => x.uid === uid);
+        if (existingIdx !== -1) {
+          o.units.splice(existingIdx, 1);
+          showToast('Đã bỏ Unit khỏi bàn Trade');
+        } else {
+          o.units.push({ uid: it.uid, unitId: it.unitId });
+          showToast('✅ Đã thêm Unit lên bàn Trade');
         }
-        o.units.push({ uid: it.uid, unitId: it.unitId });
       });
       return;
     }
@@ -4683,6 +4733,7 @@
           return false;
         }
         o.crates.push(cid);
+        showToast('✅ Đã thêm Crate lên bàn Trade');
       });
     }
   });
@@ -4728,9 +4779,17 @@
   });
   $('btn-trade-ready').addEventListener('click', () => {
     if (!activeTradeRef || !activeTradeData) return;
-    const myKey = (activeTradeData.sideA && activeTradeData.sideA.id === player.sellerId) ? 'sideA' : 'sideB';
-    const curReady = !!(activeTradeData[myKey] && activeTradeData[myKey].ready);
-    activeTradeRef.child(myKey + '/ready').set(!curReady);
+    const myKey = getMyTradeKey(activeTradeData);
+    const peerKey = myKey === 'sideA' ? 'sideB' : 'sideA';
+    const nextReady = !(activeTradeData[myKey] && activeTradeData[myKey].ready);
+    const peerReady = !!(activeTradeData[peerKey] && activeTradeData[peerKey].id && activeTradeData[peerKey].ready);
+    const patch = { [`${myKey}/ready`]: nextReady };
+    if (nextReady && peerReady) {
+      patch.acceptStartedAt = Date.now();
+    } else if (!nextReady) {
+      patch.acceptStartedAt = null;
+    }
+    activeTradeRef.update(patch).catch(() => showToast('Lỗi cập nhật trạng thái Sẵn sàng!'));
   });
 
   $('btn-giftcode-open').addEventListener('click', () => {
