@@ -1146,6 +1146,7 @@
   };
   const BASE_UNIT_CATALOG = JSON.parse(JSON.stringify(UNIT_CATALOG));
   const BASE_RARITIES = JSON.parse(JSON.stringify(RARITIES));
+  function getRar(r) { return RARITIES[r] || { label: r || '?', order: 0, color: '#94a3b8', sellCoins: 10 }; }
   const BASE_MAPS = JSON.parse(JSON.stringify(MAPS));
   const BASE_CURRENCIES = {
     coin: { id: 'coin', name: 'Xu', icon: '🪙', color: '#fbbf24' },
