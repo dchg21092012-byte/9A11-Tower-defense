@@ -2092,9 +2092,10 @@
 
           t.angle = Math.atan2(target.y - t.y, target.x - t.x);
           t.timer = st.cd;
+          const chosenVfx = (t.attackVfx && t.attackVfx !== 'auto') ? t.attackVfx : null;
           const isLaser = (t.aoe >= 140 || t.rarity === 'super_secret' || t.rarity === 'godly' || t.unitId === 'quai_vat_ve_dau_ty');
           const isFrost = (t.slow >= 0.25 && !isLaser);
-          const vfxKind = isLaser ? 'laser' : (isFrost ? 'frost' : (t.aoe > 0 ? 'aoe' : 'orb'));
+          const vfxKind = chosenVfx || (isLaser ? 'laser' : (isFrost ? 'frost' : (t.aoe > 0 ? 'aoe' : 'orb')));
           if (vfxKind === 'laser') {
             match.effects.push({
               kind: 'beam',
@@ -2103,16 +2104,42 @@
               color: '#ff2a55',
               life: 0.16, maxLife: 0.16
             });
+          } else if (vfxKind === 'lightning') {
+            match.effects.push({
+              kind: 'bolt',
+              x1: t.x, y1: t.y,
+              x2: target.x, y2: target.y,
+              color: '#fde047',
+              life: 0.18, maxLife: 0.18
+            });
+          } else if (vfxKind === 'flamethrower') {
+            match.effects.push({
+              kind: 'flame_cone',
+              x1: t.x, y1: t.y,
+              x2: target.x, y2: target.y,
+              color: '#f97316',
+              life: 0.22, maxLife: 0.22
+            });
           }
+          const vfxColorMap = {
+            laser: '#ff2a55',
+            frost: '#38bdf8',
+            flamethrower: '#f97316',
+            fireball: '#ef4444',
+            magic: '#c084fc',
+            lightning: '#fde047',
+            poison: '#4ade80',
+            slash: '#f43f5e'
+          };
           match.projectiles.push({
             x: t.x, y: t.y,
             tx: target.x, ty: target.y,
             targetId: target.id,
-            speed: vfxKind === 'laser' ? 920 : 480,
+            speed: (vfxKind === 'laser' || vfxKind === 'lightning') ? 920 : (vfxKind === 'flamethrower' ? 620 : 480),
             dmg: st.dmg,
             aoe: t.aoe,
             slow: t.slow,
-            color: vfxKind === 'laser' ? '#ff2a55' : (vfxKind === 'frost' ? '#38bdf8' : t.projColor),
+            color: vfxColorMap[vfxKind] || t.projColor,
             vfxKind,
             owner: t
           });
@@ -2385,6 +2412,36 @@
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(ef.x1, ef.y1); ctx.lineTo(ef.x2, ef.y2); ctx.stroke();
+      } else if (ef.kind === 'bolt') {
+        ctx.strokeStyle = '#fde047';
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(ef.x1, ef.y1);
+        const segs = 5;
+        for (let s = 1; s < segs; s++) {
+          const tFrac = s / segs;
+          const jx = ef.x1 + (ef.x2 - ef.x1) * tFrac + (Math.random() - 0.5) * 20;
+          const jy = ef.y1 + (ef.y2 - ef.y1) * tFrac + (Math.random() - 0.5) * 20;
+          ctx.lineTo(jx, jy);
+        }
+        ctx.lineTo(ef.x2, ef.y2);
+        ctx.stroke();
+      } else if (ef.kind === 'flame_cone') {
+        const ang = Math.atan2(ef.y2 - ef.y1, ef.x2 - ef.x1);
+        const dist = Math.min(220, Math.hypot(ef.x2 - ef.x1, ef.y2 - ef.y1));
+        ctx.save();
+        ctx.translate(ef.x1, ef.y1);
+        ctx.rotate(ang);
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(dist, -26 - prog * 14);
+        ctx.lineTo(dist, 26 + prog * 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       } else if (ef.kind === 'frost') {
         const rad = 10 + ef.r * prog;
         ctx.strokeStyle = '#7dd3fc';
@@ -2394,6 +2451,33 @@
         ctx.font = `${Math.round(16 + prog * 10)}px sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('❄️', ef.x, ef.y);
+      } else if (ef.kind === 'fireball' || ef.kind === 'flamethrower') {
+        const rad = 12 + ef.r * prog;
+        ctx.strokeStyle = '#fb923c';
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = `${Math.round(16 + prog * 10)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🔥', ef.x, ef.y);
+      } else if (ef.kind === 'magic') {
+        const rad = 10 + ef.r * prog;
+        ctx.strokeStyle = '#c084fc';
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.18)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = `${Math.round(15 + prog * 8)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('✨', ef.x, ef.y);
+      } else if (ef.kind === 'poison') {
+        const rad = 10 + ef.r * prog;
+        ctx.strokeStyle = '#4ade80';
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.18)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = `${Math.round(15 + prog * 8)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('☠️', ef.x, ef.y);
       } else {
         ctx.strokeStyle = ef.color;
         ctx.lineWidth = 3;
@@ -2471,11 +2555,20 @@
     }
 
     for (const p of match.projectiles) {
-      if (p.vfxKind === 'frost') {
+      const emojiMap = {
+        frost: '❄️',
+        fireball: '☄️',
+        flamethrower: '🔥',
+        magic: '🔮',
+        lightning: '⚡',
+        poison: '☠️',
+        slash: '⚔️'
+      };
+      if (emojiMap[p.vfxKind]) {
         ctx.save();
-        ctx.font = '15px sans-serif';
+        ctx.font = '16px sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('❄️', p.x, p.y);
+        ctx.fillText(emojiMap[p.vfxKind], p.x, p.y);
         ctx.restore();
       } else if (p.vfxKind === 'laser') {
         ctx.save();
