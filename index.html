@@ -2761,20 +2761,58 @@
   });
 
   function renderGachaCatalog() {
+    const getRar = (r) => RARITIES[r] || { label: r || '?', order: 0, color: '#94a3b8' };
     const rateMap = {};
     POOLS.coin.forEach(p => { rateMap[p.rarity] = p.weight; });
-    const units = Object.values(UNIT_CATALOG).sort((a, b) => RARITIES[b.rarity].order - RARITIES[a.rarity].order);
+
+    // Map visible crates -> unit rates
+    const crateUnitRates = {};
+    const ovMap = window._crateOverrides || {};
+    ['coin', 'gem', 'verity'].forEach(bid => {
+      if (deletedCratesMap && deletedCratesMap[bid]) return;
+      const ov = ovMap[bid];
+      if (ov && ov.hidden) return;
+      if (ov && Array.isArray(ov.items)) {
+        const tot = ov.items.reduce((s, x) => s + (Number(x.weight) || 0), 0) || 1;
+        ov.items.forEach(x => {
+          if (x && x.unitId && !crateUnitRates[x.unitId]) {
+            crateUnitRates[x.unitId] = ((Number(x.weight) / tot) * 100).toFixed(2).replace(/\.00$/, '') + '%';
+          }
+        });
+      }
+    });
+    Object.entries(customCratesMap || {}).forEach(([cid, cr]) => {
+      if (!cr || (deletedCratesMap && deletedCratesMap[cid]) || cr.hidden) return;
+      const items = Array.isArray(cr.items) ? cr.items.filter(x => x && x.weight > 0) : [];
+      const tot = items.reduce((s, x) => s + Number(x.weight), 0) || 1;
+      items.forEach(x => {
+        if (!crateUnitRates[x.unitId]) {
+          crateUnitRates[x.unitId] = ((Number(x.weight) / tot) * 100).toFixed(2).replace(/\.00$/, '') + '%';
+        }
+      });
+    });
+
+    const units = Object.values(UNIT_CATALOG).filter(u => {
+      if (!u) return false;
+      if (crateUnitRates[u.id]) return true;
+      if (u.isCustom && !u.allowStandardGacha) return false;
+      if (u.rarity === 'exclusive' && u.id !== 've_dau_ty' && u.id !== 'quai_vat_ve_dau_ty') return false;
+      return true;
+    }).sort((a, b) => getRar(b.rarity).order - getRar(a.rarity).order);
+
     $('gacha-catalog-list').innerHTML = units.map(u => {
-      const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / u.cd);
+      const rar = getRar(u.rarity);
+      const cd = u.cd || 1;
+      const dps1 = u.farmMax > 0 ? 0 : Math.round(u.dmg / cd);
       const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
-      const cd5 = +(u.cd * Math.pow(0.88, 4)).toFixed(2);
+      const cd5 = +(cd * Math.pow(0.88, 4)).toFixed(2);
       const dpsMax = u.farmMax > 0 ? 0 : Math.round(dmg5 / cd5);
-      const rateTxt = u.id === 'quai_vat_ve_dau_ty' ? '0.01%' : (u.id === 've_dau_ty' ? '99.99%' : `${rateMap[u.rarity]}%`);
+      let rateTxt = crateUnitRates[u.id] || (u.id === 'quai_vat_ve_dau_ty' ? '0.01%' : (u.id === 've_dau_ty' ? '99.99%' : (rateMap[u.rarity] !== undefined ? `${rateMap[u.rarity]}%` : 'Đặc biệt')));
       return `
       <div class="p-2 rounded-xl border rarity-${u.rarity} text-center flex flex-col items-center gap-0.5">
         <div class="text-2xl">${u.icon}</div>
         <div class="text-[11px] font-black text-white truncate w-full">${u.name}</div>
-        <div class="text-[9px] font-extrabold uppercase" style="color:${RARITIES[u.rarity].color}">${RARITIES[u.rarity].label}</div>
+        <div class="text-[9px] font-extrabold uppercase" style="color:${rar.color}">${rar.label}</div>
         <div class="text-[9px] text-slate-300 font-bold">${rateTxt} • ${u.farmMax > 0 ? `Farm $${u.farmMin}-$${u.farmMax}` : `DPS ${dps1.toLocaleString('vi-VN')}-${dpsMax.toLocaleString('vi-VN')}`}</div>
       </div>
     `;
@@ -3256,9 +3294,12 @@
           showToast(authMode === 'migrate' ? `🔐 Đã liên kết dữ liệu vào ${uname}!` : `🎉 Đăng ký thành công ${uname}!`);
         }).catch(() => showToast('Lỗi tạo tài khoản (kiểm tra Rules Firebase)!'));
       }
-    }).catch(() => {
+    }).catch((err) => {
       $('btn-auth-submit').disabled = false;
-      showToast('Lỗi kết nối Firebase!');
+      const msg = (err && err.code === 'PERMISSION_DENIED') || (err && String(err.message).includes('permission_denied'))
+        ? 'Firebase chặn quyền nhánh "users"! Hãy mở Rules cho "users" trên Firebase.'
+        : ('Lỗi Firebase: ' + ((err && err.message) || 'Kiểm tra kết nối!'));
+      showToast(msg);
     });
   });
 
@@ -3988,8 +4029,8 @@
     let latestCustomMaps = {}, latestDeletedMaps = {};
     let latestCustomEnemies = {}, latestDeletedEnemies = {};
 
-    marketDb.ref('admin/customUnits').on('value', s => { latestCustomUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); renderInventory(); renderLobbyLoadout(); });
-    marketDb.ref('admin/deletedUnits').on('value', s => { latestDeletedUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); renderInventory(); renderLobbyLoadout(); });
+    marketDb.ref('admin/customUnits').on('value', s => { latestCustomUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); renderInventory(); renderLobbyLoadout(); renderGachaCatalog(); });
+    marketDb.ref('admin/deletedUnits').on('value', s => { latestDeletedUnits = s.val() || {}; rebuildUnitCatalog(latestCustomUnits, latestDeletedUnits); renderAdminCrates(); renderInventory(); renderLobbyLoadout(); renderGachaCatalog(); });
     marketDb.ref('admin/customRarities').on('value', s => { latestCustomRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); renderInventory(); renderGachaCatalog(); });
     marketDb.ref('admin/deletedRarities').on('value', s => { latestDeletedRar = s.val() || {}; rebuildRarities(latestCustomRar, latestDeletedRar); renderInventory(); renderGachaCatalog(); });
     marketDb.ref('admin/customCurrencies').on('value', s => { latestCustomCurr = s.val() || {}; rebuildCurrencies(latestCustomCurr, latestDeletedCurr); });
@@ -3999,9 +4040,9 @@
     marketDb.ref('admin/customEnemies').on('value', s => { latestCustomEnemies = s.val() || {}; rebuildEnemies(latestCustomEnemies, latestDeletedEnemies); });
     marketDb.ref('admin/deletedEnemies').on('value', s => { latestDeletedEnemies = s.val() || {}; rebuildEnemies(latestCustomEnemies, latestDeletedEnemies); });
     marketDb.ref('admin/waveOverrides').on('value', s => { window._waveOverrides = s.val() || {}; });
-    marketDb.ref('admin/crateOverrides').on('value', s => { window._crateOverrides = s.val() || {}; renderAdminCrates(); });
-    marketDb.ref('admin/customCrates').on('value', s => { customCratesMap = s.val() || {}; renderAdminCrates(); renderCrateInventory(); });
-    marketDb.ref('admin/deletedCrates').on('value', s => { deletedCratesMap = s.val() || {}; renderAdminCrates(); });
+    marketDb.ref('admin/crateOverrides').on('value', s => { window._crateOverrides = s.val() || {}; renderAdminCrates(); renderGachaCatalog(); });
+    marketDb.ref('admin/customCrates').on('value', s => { customCratesMap = s.val() || {}; renderAdminCrates(); renderCrateInventory(); renderGachaCatalog(); });
+    marketDb.ref('admin/deletedCrates').on('value', s => { deletedCratesMap = s.val() || {}; renderAdminCrates(); renderGachaCatalog(); });
     marketDb.ref('admin/farmPass').on('value', s => { window._farmPassConfig = s.val() || null; updateFarmHeader(); });
 
     marketDb.ref('admin/serverState').on('value', (snap) => {
