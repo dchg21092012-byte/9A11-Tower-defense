@@ -221,13 +221,13 @@
               <h3 class="text-xl font-black text-white">Triệu Hồi Lớp Học</h3>
               <p class="text-xs text-slate-400 mt-1">Quay bằng Xu kiếm được sau mỗi trận. Có cơ hội ra Mythic & Godly!</p>
               <div class="mt-3 text-[11px] text-slate-300 grid grid-cols-2 gap-x-3 gap-y-1 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                <div class="flex justify-between"><span>⚪ Common</span><span class="font-bold">67%</span></div>
+                <div class="flex justify-between"><span>⚪ Common</span><span class="font-bold">77%</span></div>
                 <div class="flex justify-between"><span>🟢 Uncommon</span><span class="font-bold text-emerald-400">13%</span></div>
-                <div class="flex justify-between"><span>🔵 Rare</span><span class="font-bold text-blue-400">10%</span></div>
-                <div class="flex justify-between"><span>🟡 Legendary</span><span class="font-bold text-amber-300">5%</span></div>
-                <div class="flex justify-between"><span>🔴 Mythic</span><span class="font-bold text-rose-400">0.67%</span></div>
-                <div class="flex justify-between"><span>🌈 Godly</span><span class="font-bold text-pink-400">0.067%</span></div>
-                <div class="flex justify-between"><span>💚 Secret</span><span class="font-bold text-emerald-300">0.036%</span></div>
+                <div class="flex justify-between"><span>🔵 Rare</span><span class="font-bold text-blue-400">7%</span></div>
+                <div class="flex justify-between"><span>🟡 Legendary</span><span class="font-bold text-amber-300">2%</span></div>
+                <div class="flex justify-between"><span>🔴 Mythic</span><span class="font-bold text-rose-400">0.36%</span></div>
+                <div class="flex justify-between"><span>🌈 Godly</span><span class="font-bold text-pink-400">0.036%</span></div>
+                <div class="flex justify-between"><span>💚 Secret</span><span class="font-bold text-emerald-300">0.0036%</span></div>
                 <div class="flex justify-between"><span>🌟 Super Secret</span><span class="font-bold text-yellow-300">0.00036%</span></div>
               </div>
             </div>
@@ -249,12 +249,13 @@
               <h3 class="text-xl font-black text-white">Triệu Hồi Titan 9A11</h3>
               <p class="text-xs text-slate-300 mt-1">Tăng x5 tỉ lệ Mythic & Godly! Đảm bảo tối thiểu Rare trở lên.</p>
               <div class="mt-3 text-[11px] text-slate-300 grid grid-cols-2 gap-x-3 gap-y-1 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                <div class="flex justify-between"><span>🔵 Rare</span><span class="font-bold text-blue-400">65%</span></div>
-                <div class="flex justify-between"><span>🟡 Legendary</span><span class="font-bold text-amber-300">25%</span></div>
-                <div class="flex justify-between"><span>🔴 Mythic</span><span class="font-bold text-rose-400">8%</span></div>
-                <div class="flex justify-between"><span>🌈 Godly</span><span class="font-bold text-pink-400">1.6%</span></div>
-                <div class="flex justify-between"><span>💚 Secret</span><span class="font-bold text-emerald-300">0.3964%</span></div>
-                <div class="flex justify-between"><span>🌟 Super Secret</span><span class="font-bold text-yellow-300">0.0036%</span></div>
+                <div class="flex justify-between"><span>⚪ Common</span><span class="font-bold">60%</span></div>
+                <div class="flex justify-between"><span>🔵 Rare</span><span class="font-bold text-blue-400">30%</span></div>
+                <div class="flex justify-between"><span>🟡 Legendary</span><span class="font-bold text-amber-300">8%</span></div>
+                <div class="flex justify-between"><span>🔴 Mythic</span><span class="font-bold text-rose-400">0.67%</span></div>
+                <div class="flex justify-between"><span>🌈 Godly</span><span class="font-bold text-pink-400">0.08%</span></div>
+                <div class="flex justify-between"><span>💚 Secret</span><span class="font-bold text-emerald-300">0.02%</span></div>
+                <div class="flex justify-between col-span-2"><span>🌟 Super Secret</span><span class="font-bold text-yellow-300">0.005%</span></div>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -1445,22 +1446,23 @@
   // ==================== GACHA SYSTEM ====================
   const POOLS = {
     coin: [
-      { rarity: 'common',       weight: 67 },
+      { rarity: 'common',       weight: 77 },
       { rarity: 'uncommon',     weight: 13 },
-      { rarity: 'rare',         weight: 10 },
-      { rarity: 'legendary',    weight: 5 },
-      { rarity: 'mythic',       weight: 0.67 },
-      { rarity: 'godly',        weight: 0.067 },
-      { rarity: 'secret',       weight: 0.036 },
+      { rarity: 'rare',         weight: 7 },
+      { rarity: 'legendary',    weight: 2 },
+      { rarity: 'mythic',       weight: 0.36 },
+      { rarity: 'godly',        weight: 0.036 },
+      { rarity: 'secret',       weight: 0.0036 },
       { rarity: 'super_secret', weight: 0.00036 }
     ],
     gem: [
-      { rarity: 'rare',         weight: 65 },
-      { rarity: 'legendary',    weight: 25 },
-      { rarity: 'mythic',       weight: 8 },
-      { rarity: 'godly',        weight: 1.6 },
-      { rarity: 'secret',       weight: 0.3964 },
-      { rarity: 'super_secret', weight: 0.0036 }
+      { rarity: 'common',       weight: 60 },
+      { rarity: 'rare',         weight: 30 },
+      { rarity: 'legendary',    weight: 8 },
+      { rarity: 'mythic',       weight: 0.67 },
+      { rarity: 'godly',        weight: 0.08 },
+      { rarity: 'secret',       weight: 0.02 },
+      { rarity: 'super_secret', weight: 0.005 }
     ]
   };
 
@@ -1473,7 +1475,8 @@
   function pickRarity(bannerType) {
     const ab = getActiveAbuseEvent();
     const luck = ab && ab.luckMult > 1 ? ab.luckMult : 1;
-    const pool = POOLS[bannerType].map(p => ({
+    const basePool = POOLS[bannerType] || POOLS.gem || POOLS.coin;
+    const pool = basePool.map(p => ({
       rarity: p.rarity,
       weight: ['mythic', 'godly', 'secret', 'super_secret'].includes(p.rarity) ? p.weight * luck : p.weight
     }));
@@ -1489,16 +1492,23 @@
   function getCrateConfig(crateId) {
     const ov = (window._crateOverrides && window._crateOverrides[crateId]) || null;
     if (crateId === 'coin') {
-      return ov || { id: 'coin', name: 'Triệu Hồi Lớp Học', currency: 'coin', price1: 100, price10: 900, mode: 'instant', items: null };
+      return ov
+        ? { id: 'coin', name: 'Triệu Hồi Lớp Học', currency: 'coin', price1: 100, price10: 900, mode: 'instant', ...ov, items: null }
+        : { id: 'coin', name: 'Triệu Hồi Lớp Học', currency: 'coin', price1: 100, price10: 900, mode: 'instant', items: null };
     }
     if (crateId === 'gem') {
-      return ov || { id: 'gem', name: 'Triệu Hồi Titan 9A11', currency: 'gem', price1: 100, price10: 900, mode: 'instant', items: null };
+      return ov
+        ? { id: 'gem', name: 'Triệu Hồi Titan 9A11', currency: 'gem', price1: 100, price10: 900, mode: 'instant', ...ov, items: null }
+        : { id: 'gem', name: 'Triệu Hồi Titan 9A11', currency: 'gem', price1: 100, price10: 900, mode: 'instant', items: null };
     }
     if (crateId === 'verity') {
-      return ov || {
+      const baseVerity = {
         id: 'verity', name: 'Hòm Ve Đầu Ty', currency: 'gem', price1: 200, price10: 1900, mode: 'crate',
         items: [{ unitId: 've_dau_ty', weight: 99.99 }, { unitId: 'quai_vat_ve_dau_ty', weight: 0.01 }]
       };
+      if (!ov) return baseVerity;
+      const ovItems = Array.isArray(ov.items) && ov.items.length > 0 ? ov.items : baseVerity.items;
+      return { ...baseVerity, ...ov, id: 'verity', mode: ov.mode || 'crate', items: ovItems };
     }
     return customCratesMap[crateId] || null;
   }
@@ -1544,16 +1554,24 @@
 
     for (let i = 0; i < count; i++) {
       let unit, rar;
-      if (Array.isArray(cfg.items) && cfg.items.length > 0) {
+      const isStandardBanner = (bannerType === 'coin' || bannerType === 'gem');
+      const hasExplicitCratePool = !isStandardBanner && Array.isArray(cfg.items) && cfg.items.length > 0;
+      if (hasExplicitCratePool) {
         unit = rollFromItems(cfg.items);
         if (!unit) return showToast('Hòm chưa có unit hợp lệ!');
         rar = unit.rarity;
         if (['legendary', 'mythic', 'godly', 'secret', 'super_secret', 'exclusive'].includes(rar) && unit.id !== 've_dau_ty') hasHigh = true;
       } else {
-        rar = pickRarity(bannerType);
-        const candidates = Object.values(UNIT_CATALOG).filter(u => u.rarity === rar && (!u.isCustom || u.allowStandardGacha));
-        const poolList = candidates.length > 0 ? candidates : Object.values(UNIT_CATALOG).filter(u => !u.isCustom);
-        unit = poolList[Math.floor(Math.random() * poolList.length)];
+        rar = pickRarity(isStandardBanner ? bannerType : 'gem');
+        const baseCandidates = Object.values(BASE_UNIT_CATALOG).filter(u => u && u.rarity === rar && UNIT_CATALOG[u.id]);
+        const customAllowed = Object.values(UNIT_CATALOG).filter(u => u && u.isCustom && u.allowStandardGacha && u.rarity === rar);
+        const combined = [...baseCandidates, ...customAllowed].map(u => UNIT_CATALOG[u.id] || u);
+        if (combined.length > 0) {
+          unit = combined[Math.floor(Math.random() * combined.length)];
+        } else {
+          const fallbackPool = Object.values(UNIT_CATALOG).filter(u => u && !u.isCustom && u.rarity !== 'exclusive');
+          unit = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        }
         rar = unit.rarity;
         if (['legendary', 'mythic', 'godly', 'secret', 'super_secret'].includes(rar)) hasHigh = true;
       }
@@ -3065,10 +3083,10 @@
     const rateMap = {};
     POOLS.coin.forEach(p => { rateMap[p.rarity] = p.weight; });
 
-    // Map visible crates -> unit rates
+    // Map ONLY crate-mode crates (ignore 'coin' and 'gem' standard banners) -> unit rates
     const crateUnitRates = {};
     const ovMap = window._crateOverrides || {};
-    ['coin', 'gem', 'verity'].forEach(bid => {
+    ['verity'].forEach(bid => {
       if (deletedCratesMap && deletedCratesMap[bid]) return;
       const ov = ovMap[bid];
       if (ov && ov.hidden) return;
@@ -3082,7 +3100,9 @@
       }
     });
     Object.entries(customCratesMap || {}).forEach(([cid, cr]) => {
+      if (cid === 'coin' || cid === 'gem') return;
       if (!cr || (deletedCratesMap && deletedCratesMap[cid]) || cr.hidden) return;
+      if (cr.mode !== 'crate') return;
       const items = Array.isArray(cr.items) ? cr.items.filter(x => x && x.weight > 0) : [];
       const tot = items.reduce((s, x) => s + Number(x.weight), 0) || 1;
       items.forEach(x => {
@@ -3110,7 +3130,8 @@
       const dmg5 = u.farmMax > 0 ? 0 : Math.round(u.dmg * 3.2);
       const cd5 = +(cd * Math.pow(0.88, 4)).toFixed(2);
       const dpsMax = u.farmMax > 0 ? 0 : Math.round(dmg5 / cd5);
-      let rateTxt = crateUnitRates[u.id] || (u.id === 'quai_vat_ve_dau_ty' ? '0.01%' : (u.id === 've_dau_ty' ? '99.99%' : (rateMap[u.rarity] !== undefined ? `${rateMap[u.rarity]}%` : 'Đặc biệt')));
+      const isStdUnit = !u.isCustom && u.rarity !== 'exclusive' && u.rarity !== 'super_secret' && u.rarity !== 'secret';
+      let rateTxt = crateUnitRates[u.id] || ((isStdUnit && rateMap[u.rarity] !== undefined) ? `${rateMap[u.rarity]}%` : (u.id === 'quai_vat_ve_dau_ty' ? '0.01%' : (u.id === 've_dau_ty' ? '99.99%' : (rateMap[u.rarity] !== undefined ? `${rateMap[u.rarity]}%` : 'Đặc biệt'))));
       return `
       <div class="p-2 rounded-xl border rarity-${u.rarity} text-center flex flex-col items-center gap-0.5">
         <div class="text-2xl">${u.icon}</div>
@@ -4102,7 +4123,18 @@
       const pulled = [];
       let hasHigh = false;
       for (let i = 0; i < take; i++) {
-        const unit = rollFromItems(cfg.items) || UNIT_CATALOG.ve_dau_ty || Object.values(UNIT_CATALOG)[0];
+        const crateValidItems = (Array.isArray(cfg.items) ? cfg.items : []).filter(x => x && UNIT_CATALOG[x.unitId] && Number(x.weight) > 0);
+      let unit = null;
+      if (crateValidItems.length > 0) {
+        unit = rollFromItems(crateValidItems);
+      } else {
+        const rar = pickRarity('gem');
+        const cands = Object.values(UNIT_CATALOG).filter(u => u && u.rarity === rar);
+        const fallback = Object.values(UNIT_CATALOG).filter(u => u && !u.isCustom);
+        const poolPick = cands.length > 0 ? cands : fallback;
+        unit = poolPick[Math.floor(Math.random() * poolPick.length)];
+      }
+      if (!unit) return showToast('Không thể quay Unit từ Crate này!');
         if (['legendary', 'mythic', 'godly', 'secret', 'super_secret', 'exclusive'].includes(unit.rarity) && unit.id !== 've_dau_ty') hasHigh = true;
         player.inventory.push({ uid: genUid(), unitId: unit.id });
         pulled.push({ unit, sold: false });
